@@ -7,6 +7,7 @@ import { t, formatDate, readingTime, localizedPath, type Lang } from '../i18n';
 import { tagLabel } from '../theme';
 import { otraVersion } from '../lib/contenido';
 import { tituloPartes, tituloPlano } from '../lib/titulo';
+import Tintas from '../components/Tintas.astro';
 
 interface Props { entry: CollectionEntry<'blog'>; }
 const { entry } = Astro.props;
@@ -14,6 +15,7 @@ const d = entry.data;
 const lang = d.lang as Lang;
 const { Content, headings } = await render(entry);
 const indice = headings.filter(h => h.depth === 2);
+const minutos = readingTime(entry.body);
 const alterna = await otraVersion('blog', d.postId, lang, '/blog/');
 
 // la siguiente es la anterior en el tiempo; si es la más vieja, vuelve a la más nueva
@@ -35,7 +37,7 @@ const ogImage = d.cover && !d.cover.endsWith('.svg') ? d.cover : undefined;
     <div class="nota__texto">
     <header class="nota__cabecera">
       <p class="eyebrow">
-        <time datetime={d.date}>{formatDate(lang, d.date)}</time> · {readingTime(entry.body)} {t(lang, 'post.minRead')}
+        <time datetime={d.date}>{formatDate(lang, d.date)}</time> · {minutos} {t(lang, 'post.minRead')}
       </p>
       <h1 class="titular"><span class="tinos-79">{tituloPartes(d.title).map(p => p.rojo ? <span class="en-rojo">{p.texto}</span> : p.texto)}</span></h1>
       <p class="lead">{d.description}</p>
@@ -56,11 +58,13 @@ const ogImage = d.cover && !d.cover.endsWith('.svg') ? d.cover : undefined;
       </aside>
     )}
     </div>
+    {/* una marca cada dos minutos de lectura, entre 3 y 8 */}
+    <Tintas cantidad={Math.min(8, Math.max(3, Math.round(minutos / 2)))} />
   </article>
 </Base>
 
 <style>
-  .nota { padding-top: clamp(2.5rem, 6vw, 4.5rem); padding-bottom: var(--section); }
+  .nota { position: relative; padding-top: clamp(2.5rem, 6vw, 4.5rem); padding-bottom: var(--section); }
   .nota__cabecera { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; max-width: 68ch; margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--line); }
   .nota__tags { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
   .nota__siguiente { max-width: 68ch; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); display: grid; gap: .75rem; }

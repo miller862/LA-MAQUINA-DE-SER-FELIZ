@@ -33,7 +33,7 @@ Pregunta de control de todo el sitio: ¿esto parece falso y hecho con IA? Nada d
 - Tipografías: Tinos Bold comprimida al 79 % (`.tinos-79`, `.titular`) para títulos; Archivo condensada para interfaz (`.eyebrow`, `.enlace`, `.etiqueta`) y a ancho normal para texto corrido; EB Garamond solo en la prosa del blog (`.prose`); JetBrains Mono para código y meta.
 - `.nombre-gigante`: el ancho exacto sale de CSS (`100cqi / 3.1807` para "MILLER"), sin JS.
 - Componentes: `.eyebrow`, `.en-rojo`, `.bloque-rojo`, `.figura` + `.credito`, `Ladrillos.astro`, `ProjectCard.astro`, `.boton`, `.split` (etiqueta 2/12 + contenido 10/12).
-- Proyectos: sin fechas en card ni ficha; `tipo` es "Desarrollo" o "Ciencia de datos" (EN: "Development", "Data science"). Notas: índice de los `h2` fijo a la izquierda desde 1100 px, resalta el apartado actual (`PostLayout.astro`); en pantallas chicas no se muestra.
+- Proyectos: sin fechas en card ni ficha; `tipo` es "Desarrollo" o "Ciencia de datos" (EN: "Development", "Data science"). Notas: índice de los `h2` fijo a la izquierda desde 1100 px, resalta el apartado actual (`PostLayout.astro`); en pantallas chicas no se muestra. Marcas de tinta (`Tintas.astro`, SVG en `public/img/tinta/` usados como máscara CSS): margen derecho de las notas desde 1280 px, una cada dos minutos de lectura (3 a 8), se pintan al entrar y se borran al salir; fijas sin JS o con reduced motion.
 - Lecciones: en grillas usar `minmax(0, 1fr)`; los titulares comprimidos necesitan `min-width: 0` y `justify-self: stretch` (ya en `.titular`); los reveal laterales solo desde 1280 px; en estilos con scope, `html:not(.js)` va dentro de `:global()`.
 - Movimiento (`src/scripts/motion.ts`): loader solo en la primera página de la sesión (fuentes listas o 800 ms), reveal con IntersectionObserver, shuffle, parallax, barra de progreso, Lenis. Todo se apaga con reduced motion y el sitio se ve completo sin JS.
 - Código: Shiki `github-light-high-contrast` / `github-dark-high-contrast` con `src/lib/shiki.mjs` (```py title="x.py" {2,4-6}), botón de copiar en `src/scripts/copiar-codigo.ts`.
@@ -52,7 +52,7 @@ Pregunta de control de todo el sitio: ¿esto parece falso y hecho con IA? Nada d
 - Borrador: `radar-inmobiliario` (espera ficha, captura y `public/data/radar/avisos.geojson`).
 - Placeholder visible: titular de la sección de proyectos de la home (`proyectosTitular` en `perfil.ts`).
 - Verificado en la etapa 7 (build local): 0 links internos rotos, 0 desborde horizontal a 1440/1024/768/390, accesibilidad 100 y performance 95-99 en Lighthouse mobile salvo la nota de amabilidad (89: carga EB Garamond normal, itálica y latin-ext por la Ž de Žižek).
-- Pendientes del autor: renombrar el repo de GitHub (`LA-MAQUINA-DE-SER-FELIZ`; después actualizar `repoSitio` en `perfil.ts` y el remote), captura real del codificador, contenido del radar, datos reales para el notebook, revisar los textos marcados "revisar", formas de tinta para los márgenes de las notas (prompt para Claude Design entregado el 2026-11-28).
+- Pendientes del autor: renombrar el repo de GitHub (`LA-MAQUINA-DE-SER-FELIZ`; después actualizar `repoSitio` en `perfil.ts` y el remote), captura real del codificador, contenido del radar, datos reales para el notebook, revisar los textos marcados "revisar".
 - Ideas fuera de alcance: ilustraciones de tinta con microanimación, analytics sin cookies.
 
 ## Convenciones de trabajo
