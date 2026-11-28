@@ -19,3 +19,24 @@
   from = "/en/podcast/*"
   to = "/en/"
   status = 301
+
+# Las dos verticales se fundieron: el blog quedo en /blog y los proyectos en /proyectos.
+[[redirects]]
+  from = "/pensamiento/*"
+  to = "/blog/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/en/thinking/*"
+  to = "/en/blog/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/ciencia-de-datos/*"
+  to = "/proyectos/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/en/data-science/*"
+  to = "/en/works/:splat"
+  status = 301

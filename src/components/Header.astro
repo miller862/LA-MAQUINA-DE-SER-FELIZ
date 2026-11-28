@@ -22,7 +22,7 @@ const navItems = [
     <ul class="nav-links" id="nav-links">
       {navItems.map(item => {
         const inBlog = currentPath === '/' || currentPath === '/en'
-          || /^\/(en\/)?(pensamiento|thinking|ciencia-de-datos|data-science)\//.test(currentPath);
+          || /^\/(en\/)?(blog|proyectos|works)\//.test(currentPath);
         const active = item.key === 'blog'
           ? inBlog
           : (currentPath.startsWith(item.href) && item.href !== '/' && item.href !== '/en');

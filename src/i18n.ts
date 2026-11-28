@@ -65,16 +65,16 @@ export function getOppositeLocale(lang: Lang): Lang {
 }
 
 const segmentMap: Record<string, Record<Lang, string>> = {
-  'pensamiento':      { es: 'pensamiento',      en: 'thinking' },
-  'thinking':         { es: 'pensamiento',      en: 'thinking' },
-  'ciencia-de-datos': { es: 'ciencia-de-datos', en: 'data-science' },
-  'data-science':     { es: 'ciencia-de-datos', en: 'data-science' },
-  'sobre-mi':         { es: 'sobre-mi',         en: 'about' },
-  'about':            { es: 'sobre-mi',         en: 'about' },
+  'proyectos': { es: 'proyectos', en: 'works' },
+  'works':     { es: 'proyectos', en: 'works' },
+  'sobre-mi':  { es: 'sobre-mi',  en: 'about' },
+  'about':     { es: 'sobre-mi',  en: 'about' },
+  'contacto':  { es: 'contacto',  en: 'contact' },
+  'contact':   { es: 'contacto',  en: 'contact' },
 };
 
 export function localizedPath(lang: Lang, path: string): string {
-  const clean = path.replace(/^\/(es|en)/, '') || '/';
+  const clean = path.replace(/^\/(es|en)(?=\/|$)/, '') || '/';
   const translated = clean.replace(/^\/([^/]+)/, (_, seg) => {
     const mapped = segmentMap[seg];
     return mapped ? `/${mapped[lang]}` : `/${seg}`;

@@ -1,17 +1,21 @@
 ---
 title: "Codificando respuestas abiertas con procesamiento de lenguaje natural y modelos de lenguaje"
 date: "2026-07-10"
-description: "Cuando ahorrar costos y tiempos coincide con un aumento de la efectividad. Cómo usamos técnicas de procesamiento de lenguaje natural (NLP) y modelos de lenguaje para codificar preguntas abiertas con foco en la pregunta de investigación."
-tags: ["python", "nlp", "ia"]
 lang: "es"
 postId: "codificador-preguntas-abiertas"
+order: 1
+featured: true
+tipo: "Herramienta in-house"
+summary: "Cuando ahorrar costos y tiempos coincide con un aumento de la efectividad. Cómo usamos técnicas de procesamiento de lenguaje natural (NLP) y modelos de lenguaje para codificar preguntas abiertas con foco en la pregunta de investigación."
+problema: "En investigación de mercado, las preguntas abiertas son un arma de doble filo: capturan una riqueza y una especificidad deseable pero cuantificarlas es siempre un desafío por la ambigüedad, la variedad semántica y los errores ortográficos que traen."
+enfoque: "El sistema resuelve primero lo barato: los valores ya vistos salen de una caché y las respuestas especiales (vacíos, \"no sé\", \"ninguno\") se asignan por reglas de procesamiento de lenguaje natural, sin llamar a ningún LLM. Solo el resto va a un modelo, que clasifica en lotes con alta tolerancia a errores de tipeo."
+stack: ["Python", "LLM"]
+tecnicas: ["NLP", "Normalización de texto", "Caché de variaciones", "Codificación en dos pasos"]
+resultado: "Con el transcurrir de las iteraciones, el sistema depende cada vez menos del LLM. Logramos una herramienta eficaz y eficiente que facilita la actividad del analista mientras garantiza un agrupamiento de mayor calidad."
 cover: "/img/cover-codificador.svg"
+coverAlt: "Codificador de preguntas abiertas"
 draft: false
 ---
-
-<div style="margin-bottom:2.5rem;border-radius:12px;overflow:hidden;background:#0c0f0c;">
-  <img src="/img/cover-codificador.svg" alt="Codificador de preguntas abiertas" style="width:100%;display:block;height:auto;" />
-</div>
 
 En investigación de mercado, las preguntas abiertas son un arma de doble filo: capturan una riqueza y una especificidad deseable pero cuantificarlas es siempre un desafío por la ambigüedad, la variedad semántica y los errores ortográficos que traen. En Moiguer desarrollamos nuestra propia solución in-house para este problema de antaño en encuestas de opinión desarrollando nuestro propio software de codificación de preguntas abiertas.
 

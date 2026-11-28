@@ -17,3 +17,6 @@ public/img/retratos/original-*
 *.docx
 *.doc
 *.dotx
+
+# documentos de diseno (describen infraestructura privada)
+docs/

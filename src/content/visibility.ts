@@ -13,8 +13,9 @@ export const hiddenPostIds = new Set<string>([
 ]);
 
 // Devuelve true si la entrada debe mostrarse (no esta en draft ni oculta por postId).
+// En `npm run dev` los borradores se ven, para poder revisarlos antes de publicar.
 export function isPublished(entry: { data: { draft?: boolean; postId: string } }): boolean {
-  if (entry.data.draft) return false;
+  if (entry.data.draft && !import.meta.env.DEV) return false;
   if (hiddenPostIds.has(entry.data.postId)) return false;
   return true;
 }

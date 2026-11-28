@@ -44,6 +44,8 @@ const tagAliases: Record<string, string> = {
   'politics':               'politica',
   'philosophy':             'filosofia',
   'economy':                'economia',
+  'economics':              'economia',
+  'ai':                     'ia',
   'international relations':'relaciones internacionales',
   'public opinion':         'opinion-publica',
   'opinion':             'opinion',

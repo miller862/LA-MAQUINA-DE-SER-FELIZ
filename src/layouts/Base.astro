@@ -44,7 +44,7 @@ const ogImageUrl = new URL(ogImage, site);
     <link rel="alternate" hreflang="es" href={esUrl} />
     <link rel="alternate" hreflang="en" href={enUrl} />
     <link rel="alternate" hreflang="x-default" href={esUrl} />
-    <link rel="alternate" type="application/rss+xml" title="Manuel Miller — Blog" href={new URL('/rss.xml', site)} />
+    <link rel="alternate" type="application/rss+xml" title="Manuel Miller" href={new URL(lang === 'en' ? '/en/rss.xml' : '/rss.xml', site)} />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
     <!-- Open Graph / Twitter -->

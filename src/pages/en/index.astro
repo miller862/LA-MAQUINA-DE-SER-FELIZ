@@ -8,12 +8,12 @@ import { isPublished } from '../../content/visibility';
 
 const lang = 'en';
 
-const pensamiento  = await getCollection('pensamiento',      e => e.data.lang === 'en' && isPublished(e));
-const datos        = await getCollection('ciencia-de-datos', e => e.data.lang === 'en' && isPublished(e));
+const pensamiento  = await getCollection('blog',             e => e.data.lang === 'en' && isPublished(e));
+const datos        = await getCollection('proyectos',        e => e.data.lang === 'en' && isPublished(e));
 
 const allEntries = [
   ...pensamiento.map(e => ({ ...e, vertical: 'pensamiento'      as const })),
-  ...datos.map(e       => ({ ...e, vertical: 'ciencia-de-datos' as const })),
+  ...datos.map(e       => ({ ...e, vertical: 'ciencia-de-datos' as const, data: { ...e.data, description: e.data.summary, tags: e.data.stack } })),
 ].sort((a, b) => b.data.date.localeCompare(a.data.date));
 
 const allTags = [...new Set(allEntries.flatMap(e => e.data.tags))].sort();
@@ -82,7 +82,7 @@ const verticals = [
         <PostCard
           title={entry.data.title} date={entry.data.date} description={entry.data.description}
           tags={entry.data.tags} cover={entry.data.cover}
-          href={`/en/${entry.vertical === 'pensamiento' ? 'thinking' : 'data-science'}/${entry.data.postId}`}
+          href={`/en/${entry.vertical === 'pensamiento' ? 'blog' : 'works'}/${entry.data.postId}`}
           vertical={entry.vertical} lang={lang}
           index={i}
         />

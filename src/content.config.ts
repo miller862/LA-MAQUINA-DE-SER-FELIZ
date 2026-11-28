@@ -1,18 +1,43 @@
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-const postSchema = z.object({
-  title:       z.string(),
-  date:        z.string(),
-  description: z.string(),
-  tags:        z.array(z.string()),
-  cover:       z.string().optional(),
-  lang:        z.enum(['es', 'en']),
-  postId:      z.string(),
-  draft:       z.boolean().default(false),
+const common = {
+  postId: z.string(),
+  lang:   z.enum(['es', 'en']),
+  title:  z.string(),
+  date:   z.string(),
+  draft:  z.boolean().default(false),
+};
+
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
+  schema: z.object({
+    ...common,
+    description: z.string(),
+    tags:        z.array(z.string()),
+    cover:       z.string().optional(),
+    coverAlt:    z.string().optional(),
+  }),
 });
 
-export const collections = {
-  'pensamiento':      defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/pensamiento' }),      schema: postSchema }),
-  'ciencia-de-datos': defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/ciencia-de-datos' }), schema: postSchema }),
-};
+const proyectos = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/proyectos' }),
+  schema: z.object({
+    ...common,
+    order:     z.number(),
+    featured:  z.boolean().default(false),
+    tipo:      z.string(),
+    summary:   z.string(),
+    problema:  z.string(),
+    enfoque:   z.string(),
+    stack:     z.array(z.string()),
+    tecnicas:  z.array(z.string()),
+    resultado: z.string(),
+    repo:      z.string().url().optional(),
+    demo:      z.string().url().optional(),
+    cover:     z.string(),
+    coverAlt:  z.string(),
+  }),
+});
+
+export const collections = { blog, proyectos };

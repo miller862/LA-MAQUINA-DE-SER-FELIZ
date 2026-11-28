@@ -1,17 +1,21 @@
 ---
 title: "Coding open-ended responses with natural language processing and language models"
 date: "2026-07-10"
-description: "When saving costs and time coincides with a gain in effectiveness. How we use natural language processing (NLP) techniques and language models to code open-ended responses with a focus on the research question."
-tags: ["python", "nlp", "ia"]
 lang: "en"
 postId: "codificador-preguntas-abiertas"
+order: 1
+featured: true
+tipo: "In-house tool"
+summary: "When saving costs and time coincides with a gain in effectiveness. How we use natural language processing (NLP) techniques and language models to code open-ended responses with a focus on the research question."
+problema: "In market research, open-ended questions are a double-edged sword: they capture a richness and specificity that's desirable, but quantifying them is always a challenge because of the ambiguity, semantic variety, and spelling errors they carry."
+enfoque: "The system handles the cheap part first: already-seen values come from a cache, and special responses (blanks, \"don't know\", \"none\") are assigned by natural language processing rules, without calling any LLM. Only the rest goes to a model, which classifies in batches with high tolerance for typos."
+stack: ["Python", "LLM"]
+tecnicas: ["NLP", "Text normalization", "Variation cache", "Two-step coding"]
+resultado: "As iterations go by, the system relies less and less on the LLM. What we achieved is an effective, efficient tool that eases the analyst's work while guaranteeing higher-quality grouping."
 cover: "/img/cover-codificador.svg"
+coverAlt: "Open-ended survey coder"
 draft: false
 ---
-
-<div style="margin-bottom:2.5rem;border-radius:12px;overflow:hidden;background:#0c0f0c;">
-  <img src="/img/cover-codificador.svg" alt="Open-ended survey coder" style="width:100%;display:block;height:auto;" />
-</div>
 
 In market research, open-ended questions are a double-edged sword: they capture a richness and specificity that's desirable, but quantifying them is always a challenge because of the ambiguity, semantic variety, and spelling errors they carry. At Moiguer we built our own in-house solution to this age-old problem in opinion surveys, developing our own software to code open-ended responses.
 
