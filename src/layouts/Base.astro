@@ -1,5 +1,11 @@
 ---
-import { cssVariables } from '../theme';
+import '@fontsource/tinos/700.css';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/eb-garamond/wght.css';
+import '@fontsource-variable/eb-garamond/wght-italic.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '../styles/tokens.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -13,6 +19,7 @@ interface Props {
   ogImage?: string;
   /** 'article' para posts, 'website' para el resto */
   ogType?: 'website' | 'article';
+  noindex?: boolean;
 }
 
 const {
@@ -21,6 +28,7 @@ const {
   lang = getLangFromUrl(Astro.url),
   ogImage = '/fotopersonal.jpg',
   ogType = 'website',
+  noindex = false,
 } = Astro.props;
 
 const fullTitle = title === 'Manuel Miller' ? title : `${title} — Manuel Miller`;
@@ -37,6 +45,7 @@ const ogImageUrl = new URL(ogImage, site);
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <title>{fullTitle}</title>
 
     <!-- SEO: canonical + alternates por idioma -->
@@ -63,10 +72,10 @@ const ogImageUrl = new URL(ogImage, site);
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <style set:html={cssVariables()}></style>
     <!-- Tema previo a hidratación, evita "flash" -->
     <script is:inline>
       (function () {
+        document.documentElement.classList.add('js');
         try {
           const stored = localStorage.getItem('theme');
           const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -79,8 +88,9 @@ const ogImageUrl = new URL(ogImage, site);
     </script>
   </head>
   <body>
+    <a class="skip-link" href="#contenido">{lang === 'en' ? 'Skip to content' : 'Saltar al contenido'}</a>
     <Header lang={lang} currentPath={Astro.url.pathname} />
-    <main>
+    <main id="contenido">
       <slot />
     </main>
     <Footer lang={lang} />

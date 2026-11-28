@@ -1,6 +1,6 @@
 ---
 import { formatDate, type Lang } from '../i18n';
-import { colorFor, tagKey, tagLabel } from '../theme';
+import { tagKey, tagLabel } from '../theme';
 
 interface Props {
   title:              string;
@@ -56,12 +56,7 @@ const canonicalTagKeys = tags.map(tagKey).join(',');
       <h2 class="card-title">{title}</h2>
       <p class="card-desc">{description}</p>
       <ul class="card-tags">
-        {tags.map(tag => {
-          const c = colorFor(tag);
-          return (
-            <li class="tag-chip" style={`background:${c.bg};color:${c.fg};`}>#{tagLabel(tag, lang)}</li>
-          );
-        })}
+        {tags.map(tag => <li class="etiqueta">{tagLabel(tag, lang)}</li>)}
       </ul>
     </div>
   </a>

@@ -1,0 +1,72 @@
+/* Sin data-theme (sin JS) sigue al sistema; el toggle fija light o dark. */
+:root { color-scheme: light dark; }
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"]  { color-scheme: dark; }
+
+:root {
+  --paper:      light-dark(#F1F2F0, #101319);
+  --paper-2:    light-dark(#E8E9E6, #171B22);
+  --ink:        light-dark(#16181D, #E6E8E6);
+  --ink-soft:   light-dark(#4A4E55, #A7ACB3);
+  /* #6B6F76 del documento daba 4,49:1 sobre papel; este pasa 4,5 también sobre paper-2 */
+  --ink-muted:  light-dark(#64686F, #878C93);
+  --accent:     light-dark(#B1462A, #E0674A);
+  --accent-big: light-dark(#C2502F, #E0674A);
+  --line:       light-dark(rgba(22,24,29,.14), rgba(230,232,230,.16));
+  --on-accent:  var(--paper);
+
+  /* el muro de ladrillos es oscuro en los dos temas, como en el carrusel */
+  --brick:        #16181D;
+  --brick-mortar: rgba(241,242,240,.28);
+  --brick-red:    #C2502F;
+
+  --font-titulo: 'Tinos', 'Times New Roman', serif;
+  --font-ui:     'Archivo Variable', 'Arial Narrow', Arial, sans-serif;
+  --font-prosa:  'EB Garamond Variable', Georgia, serif;
+  --font-mono:   'JetBrains Mono', ui-monospace, monospace;
+
+  --container: 1200px;
+  --gutter:    clamp(16px, 2.5vw, 24px);
+  --section:   clamp(72px, 9vw, 120px);
+  --radius:    6px;
+  --t:         .5s;
+  --ease:      cubic-bezier(.2,.7,.2,1);
+}
+
+/* shortcut: alias de los nombres viejos para que las páginas que todavía no se rehicieron
+   sigan viéndose; se borra cuando la última página vieja se reemplace (etapa 5). */
+:root {
+  --color-bg: var(--paper);
+  --color-bg-elevated: var(--paper);
+  --color-bg-surface: var(--paper);
+  --color-bg-hover: var(--paper-2);
+  --color-bg-muted: var(--paper-2);
+  --color-text: var(--ink);
+  --color-text-secondary: var(--ink-soft);
+  --color-text-muted: var(--ink-muted);
+  --color-border: var(--line);
+  --color-border-light: var(--line);
+  --color-primary: var(--accent);
+  --color-primary-light: var(--accent);
+  --color-accent: var(--accent);
+  --color-pensamiento: var(--accent);
+  --color-pensamiento-soft: var(--accent);
+  --color-pensamiento-tint: var(--paper-2);
+  --color-data: var(--accent);
+  --color-data-soft: var(--accent);
+  --color-data-tint: var(--paper-2);
+  --font-display: var(--font-prosa);
+  --font-body: var(--font-ui);
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-full: 9999px;
+  --transition-fast: .18s ease;
+  --transition-normal: .32s ease;
+  --transition-slow: .52s ease;
+  --shadow-sm: none;
+  --shadow-md: none;
+  --shadow-card: none;
+  --shadow-card-hover: none;
+}

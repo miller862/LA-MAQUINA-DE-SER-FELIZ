@@ -1,155 +1,218 @@
-﻿/* Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+﻿*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-html {
-  scroll-behavior: smooth;
-}
+html { -webkit-text-size-adjust: 100%; }
 
 body {
-  background-color: var(--color-bg);
-  color: var(--color-text);
-  font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.7;
-  -webkit-font-smoothing: antialiased;
-  transition: background-color var(--transition-normal), color var(--transition-normal);
-  position: relative;
-  overflow-x: hidden;
-}
-
-main, header, footer { position: relative; z-index: 1; }
-
-/* Typography */
-h1, h2, h3, h4 {
-  font-family: var(--font-display);
-  line-height: 1.15;
-  color: var(--color-text);
-  letter-spacing: -0.01em;
-}
-
-a {
-  color: var(--color-primary);
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
-a:hover { color: var(--color-primary-light); }
-
-code, pre {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-}
-
-pre {
-  background: var(--color-bg-muted);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  padding: 1.25rem;
-  overflow-x: auto;
-}
-
-/* Prose */
-.prose { max-width: 70ch; margin: 0 auto; }
-
-/* Notas: el cuerpo va en EB Garamond (--font-display) con cifras antiguas. La columna de 30em da entre 67 y 75 caracteres por linea (ancho medio de EB Garamond: 0,378em). Se alinea a la izquierda para compartir borde con el encabezado. */
-.post-content.prose {
-  font-family: var(--font-display);
-  font-size: 1.25rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 1.0625rem;
   line-height: 1.6;
-  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+img, svg, video { display: block; max-width: 100%; height: auto; }
+
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { color: var(--ink); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+::selection { background: var(--accent); color: var(--on-accent); }
+
+.visually-hidden {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip-link {
+  position: absolute; left: var(--gutter); top: -100px; z-index: 30000;
+  background: var(--ink); color: var(--paper); padding: .75rem 1rem;
+  font: 700 .875rem/1 var(--font-ui); text-transform: uppercase; letter-spacing: .08em;
+}
+.skip-link:focus { top: var(--gutter); }
+
+.contenedor { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
+.seccion { padding-bottom: var(--section); }
+
+/* ── Tipografía ─────────────────────────────────────────────────────────── */
+
+/* Tinos al 79 %: el width compensa la compresión para que el texto corte igual (skill tipografia-evangelion) */
+.tinos-79 {
+  font-family: var(--font-titulo);
+  font-weight: 700;
+  transform: scaleX(.79);
+  transform-origin: 0 0;
+  width: 126.58%;
+  letter-spacing: -.005em;
+}
+
+/* Nombre a todo el ancho sin JS: --ancho-em es el ancho del texto en Tinos Bold, con tracking,
+   ya comprimido al 79 %. Para "MILLER": 4,0562 em − 6 × 0,005 em = 4,0262 em × 0,79 = 3,1807 em. */
+.nombre-gigante { container-type: inline-size; overflow: hidden; }
+.nombre-gigante > span {
+  display: block;
+  font-family: var(--font-titulo);
+  font-weight: 700;
+  font-size: calc(100cqi / var(--ancho-em, 3.1807));
+  line-height: .9;
+  letter-spacing: -.005em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--ink);
+  transform: scaleX(.79);
+  transform-origin: 0 0;
+  width: 126.58%;
+}
+
+.titular {
+  font-family: var(--font-titulo);
+  font-weight: 700;
+  font-size: clamp(2.75rem, 5.5vw, 4.5rem);
+  line-height: .9;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.titular--seccion { text-transform: uppercase; font-size: clamp(2.25rem, 4.5vw, 3.75rem); }
+
+.titulo-ficha {
+  font-family: var(--font-titulo);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+.texto { font-size: 1.0625rem; line-height: 1.65; color: var(--ink-soft); max-width: 62ch; }
+.lead  { font-size: 1.1875rem; line-height: 1.55; color: var(--ink-soft); max-width: 52ch; }
+
+.meta { font-family: var(--font-mono); font-size: .8125rem; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+
+/* ── Componentes del lenguaje (§7.3) ────────────────────────────────────── */
+
+.eyebrow {
+  font-family: var(--font-ui);
+  font-weight: 800;
+  font-stretch: 68%;
+  font-size: .8125rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--accent);
+}
+
+.en-rojo { color: var(--accent); }
+.titular .en-rojo, .titulo-ficha .en-rojo { color: var(--accent-big); }
+
+.bloque-rojo {
+  /* --accent y no --accent-big: con --accent-big el texto chico en papel quedaba en 4,17:1 */
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.bloque-rojo a, .bloque-rojo .titular, .bloque-rojo .eyebrow { color: inherit; }
+.bloque-rojo :focus-visible { outline-color: var(--on-accent); }
+
+.figura { position: relative; overflow: hidden; border-radius: var(--radius); background: var(--paper-2); }
+.figura img { width: 100%; height: 100%; object-fit: cover; }
+.credito {
+  position: absolute; inset: auto 0 0 0;
+  padding: .5rem .75rem;
+  background: rgba(12,13,16,.62);
+  color: #F1F2F0;
+  font: 700 .6875rem/1.3 var(--font-ui);
+  font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.etiqueta {
+  display: inline-block;
+  padding: .2rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  font: 700 .75rem/1.3 var(--font-ui);
+  font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--ink-soft);
+}
+
+.boton {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; padding: .5rem 1.5rem;
+  border: 1px solid var(--ink); border-radius: 999px;
+  font: 700 .9375rem/1 var(--font-ui);
+  color: var(--ink); text-decoration: none; background: transparent;
+  transition: background var(--t), color var(--t);
+}
+.boton:hover { background: var(--ink); color: var(--paper); }
+
+/* ── Movimiento ─────────────────────────────────────────────────────────── */
+
+.js .reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 1s var(--ease), transform 1s var(--ease);
+  transition-delay: var(--d, 0s);
+}
+.js .reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1; transform: none; transition: none; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* ── Prosa de las notas del blog ───────────────────────────────────────── */
+
+.prose {
+  font-family: var(--font-prosa);
+  font-size: 1.25rem;
+  line-height: 1.65;
+  color: var(--ink);
   font-variant-numeric: oldstyle-nums;
-  max-width: 30em;
-  margin-inline: 0;
-  /* las URLs largas de la bibliografia no deben desbordar en celular */
+  max-width: 68ch;
+  /* las URLs largas de la bibliografía no deben desbordar en celular */
   overflow-wrap: break-word;
 }
-.prose img { max-width: 100%; height: auto; }
-@media (max-width: 480px) {
-  .post-content.prose { font-size: 1.125rem; }
-}
-.prose h2 { font-size: 1.75rem; margin: 2.5rem 0 1rem; }
-.prose h3 { font-size: 1.35rem; margin: 1.75rem 0 0.5rem; }
-.prose p  { margin-bottom: 1.25rem; }
-.prose ul, .prose ol { padding-left: 1.5rem; margin-bottom: 1.25rem; }
-.prose li { margin-bottom: 0.4rem; }
-/* Cita: una sola voz para citas de autor y letras de canciones (blockquote, con o sin class="song-quote").
-   Sin caja, fondo ni radio: filete lateral en la tinta de la vertical (--quote-ink) y la serif del sitio. */
-.post-content { --quote-ink: var(--color-primary); }
-.post-content[data-vertical="pensamiento"] { --quote-ink: var(--color-pensamiento); }
-.post-content[data-vertical="data"] { --quote-ink: var(--color-data); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .post-content[data-vertical="pensamiento"] { --quote-ink: var(--color-pensamiento-soft); }
-  :root:not([data-theme="light"]) .post-content[data-vertical="data"] { --quote-ink: var(--color-data-soft); }
-}
-:root[data-theme="dark"] .post-content[data-vertical="pensamiento"] { --quote-ink: var(--color-pensamiento-soft); }
-:root[data-theme="dark"] .post-content[data-vertical="data"] { --quote-ink: var(--color-data-soft); }
+@media (max-width: 480px) { .prose { font-size: 1.125rem; } }
+.prose > * + * { margin-top: 1.25rem; }
+.prose h2 { font-size: 1.75rem; line-height: 1.2; font-weight: 600; margin-top: 2.75rem; }
+.prose h3 { font-size: 1.375rem; line-height: 1.25; font-weight: 600; margin-top: 2rem; }
+.prose ul, .prose ol { padding-left: 1.5rem; }
+.prose li + li { margin-top: .4rem; }
+.prose img { border-radius: var(--radius); }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin-block: 2.5rem; }
+.prose figure figcaption { font: .875rem/1.4 var(--font-ui); color: var(--ink-muted); margin-top: .5rem; }
 
+/* Cita: una sola voz para citas de autor y letras (blockquote, con o sin class="song-quote") */
 .prose blockquote {
-  margin: 2.25rem 0;
-  padding: 0.125rem 0 0.125rem 1.5rem;
-  border: 0;
-  border-left: 3px solid var(--quote-ink, var(--color-primary));
-  background: none;
-  font-family: var(--font-display);
+  margin-block: 2.25rem;
+  padding: .125rem 0 .125rem 1.5rem;
+  border-left: 3px solid var(--accent);
   font-style: italic;
-  font-weight: 400;
   font-size: 1.5rem;
   line-height: 1.45;
-  color: var(--color-text);
   text-wrap: pretty;
 }
-.prose blockquote p { margin: 0 0 0.75rem; }
-.prose blockquote footer {
-  margin-top: 0.25rem;
-  font-family: var(--font-display);
-  font-style: normal;
-  font-size: 1.0625rem;
-  line-height: 1.4;
-  color: var(--color-text-secondary);
-}
+.prose blockquote p + p { margin-top: .75rem; }
+.prose blockquote footer { margin-top: .5rem; font-style: normal; font-size: 1.0625rem; line-height: 1.4; color: var(--ink-soft); }
 .prose blockquote footer cite { font-style: italic; }
-@media (max-width: 480px) {
-  .prose blockquote { font-size: 1.25rem; padding-left: 1.125rem; }
-}
+@media (max-width: 480px) { .prose blockquote { font-size: 1.25rem; padding-left: 1.125rem; } }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--color-border-light); border-radius: var(--radius-full); }
-::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+/* ── Código ─────────────────────────────────────────────────────────────── */
 
-/* Selection */
-::selection { background: var(--color-primary); color: #fff; }
+code, pre, kbd { font-family: var(--font-mono); font-size: .875em; }
+pre {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  line-height: 1.55;
+  font-variant-numeric: normal;
+}
+:not(pre) > code { background: var(--paper-2); padding: .1em .35em; border-radius: 4px; }
 
-/* Animaciones reutilizables */
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-@keyframes shimmer {
-  0%   { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-.fade-up { animation: fadeUp 0.6s cubic-bezier(.4,0,.2,1) both; }
-.fade-in { animation: fadeIn 0.6s ease both; }
-
-/* Stagger helper — para usar con --i */
-[style*="--i"] { animation-delay: calc(var(--i) * 80ms); }
-
-/* Reduce motion */
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
-}
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-thumb { background: var(--ink-muted); border-radius: 5px; }

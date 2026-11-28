@@ -1,0 +1,33 @@
+---
+const filas = 4;
+const columnas = 40;
+// posiciones fijas: con 40 columnas siempre se ven algunos rojos, también a 390 px
+const rojos = new Set(['0-7', '0-33', '1-2', '1-19', '2-11', '2-28', '3-5', '3-23']);
+---
+
+<div class="ladrillos" aria-hidden="true">
+  {Array.from({ length: filas }, (_, f) => (
+    <div class="ladrillos__fila">
+      {Array.from({ length: columnas }, (_, c) => (
+        <span class={rojos.has(`${f}-${c}`) ? 'rojo' : undefined} />
+      ))}
+    </div>
+  ))}
+</div>
+
+<style>
+  .ladrillos {
+    --bw: 72px;
+    --bh: 30px;
+    display: grid;
+    gap: 1px;
+    padding-top: 1px;
+    background: #4F5257;
+    overflow: hidden;
+  }
+  .ladrillos__fila { display: flex; gap: 1px; }
+  .ladrillos__fila:nth-child(even) { margin-left: calc(var(--bw) / -2); }
+  span { flex: 0 0 var(--bw); height: var(--bh); background: var(--brick); }
+  span.rojo { background: var(--brick-red); }
+  @media (max-width: 600px) { .ladrillos { --bw: 48px; --bh: 20px; } }
+</style>

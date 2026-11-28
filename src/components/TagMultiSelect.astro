@@ -1,5 +1,5 @@
 ---
-import { colorFor, tagKey, tagLabel } from '../theme';
+import { tagKey, tagLabel } from '../theme';
 import type { Lang } from '../i18n';
 
 interface Props {
@@ -44,13 +44,12 @@ const L = labels[lang];
     </div>
     <ul class="tag-select__list">
       {uniqueTags.map(tag => {
-        const c = colorFor(tag);
         const k = tagKey(tag);
         return (
           <li>
             <label class="tag-option">
               <input type="checkbox" value={k} data-display={tagLabel(tag, lang)} />
-              <span class="tag-option__chip" style={`background:${c.bg};color:${c.fg};`}>#{tagLabel(tag, lang)}</span>
+              <span class="tag-option__chip etiqueta">{tagLabel(tag, lang)}</span>
             </label>
           </li>
         );
