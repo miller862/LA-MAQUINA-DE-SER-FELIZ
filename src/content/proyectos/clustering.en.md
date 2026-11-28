@@ -5,7 +5,7 @@ lang: "en"
 postId: "clustering"
 order: 3
 featured: true
-tipo: "Notebook"
+tipo: "Data science"
 nombre: "Four ways to cluster"
 summary: "A comparison of four clustering algorithms on the same data, with a simulated decision model for D-means. First version, on synthetic data."
 problema: "K-means groups by distance, but with text the groups that matter are human categories (topics, intents) that embedding geometry does not always respect."

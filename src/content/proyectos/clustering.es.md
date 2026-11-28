@@ -5,7 +5,7 @@ lang: "es"
 postId: "clustering"
 order: 3
 featured: true
-tipo: "Notebook"
+tipo: "Ciencia de datos"
 nombre: "Cuatro formas de agrupar"
 summary: "Comparación de cuatro algoritmos de agrupamiento sobre los mismos datos, con un modelo de decisión simulado para D-means. Primera versión, con datos sintéticos."
 problema: "K-means agrupa por distancia, pero con textos los grupos que importan son categorías humanas (temas, intenciones) que la geometría de los embeddings no siempre respeta."

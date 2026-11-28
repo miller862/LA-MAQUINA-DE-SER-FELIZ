@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import ProjectCard from '../ProjectCard.astro';
 import { isPublished } from '../../content/visibility';
 import { t, localizedPath, formatDate, type Lang } from '../../i18n';
-import { hero, tecnologias, manifiesto, analisis, marquee, parallax, proyectosTitular } from '../../data/perfil';
+import { links, hero, tecnologias, manifiesto, analisis, marquee, parallax, proyectosTitular } from '../../data/perfil';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -86,7 +86,6 @@ const items = marquee[lang];
             href={ruta(`/proyectos/${p.data.postId}/`)}
             nombre={p.data.nombre ?? p.data.title}
             tipo={p.data.tipo}
-            anio={p.data.date.slice(0, 4)}
             cover={p.data.cover}
             coverAlt={p.data.coverAlt}
           />
@@ -128,7 +127,7 @@ const items = marquee[lang];
 <section class="bloque-rojo banda">
   <div class="contenedor">
     <h2 class="eyebrow">{t(lang, 'nav.contacto')}</h2>
-    <a class="banda__cta" href={ruta('/contacto/')}><span>{t(lang, 'cta.hablemos')}</span></a>
+    <a class="banda__cta" href={`mailto:${links.email}`}><span>{t(lang, 'cta.hablemos')}</span></a>
   </div>
 </section>
 

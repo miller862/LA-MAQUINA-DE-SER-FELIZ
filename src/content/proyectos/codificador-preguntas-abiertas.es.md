@@ -5,7 +5,7 @@ lang: "es"
 postId: "codificador-preguntas-abiertas"
 order: 1
 featured: true
-tipo: "Herramienta in-house"
+tipo: "Desarrollo"
 nombre: "Codificador de preguntas abiertas"
 summary: "Cuando ahorrar costos y tiempos coincide con un aumento de la efectividad. Cómo usamos técnicas de procesamiento de lenguaje natural (NLP) y modelos de lenguaje para codificar preguntas abiertas con foco en la pregunta de investigación."
 problema: "En investigación de mercado, las preguntas abiertas son un arma de doble filo: capturan una riqueza y una especificidad deseable pero cuantificarlas es siempre un desafío por la ambigüedad, la variedad semántica y los errores ortográficos que traen."

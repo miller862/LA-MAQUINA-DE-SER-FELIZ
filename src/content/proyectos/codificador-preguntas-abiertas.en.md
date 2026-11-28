@@ -5,7 +5,7 @@ lang: "en"
 postId: "codificador-preguntas-abiertas"
 order: 1
 featured: true
-tipo: "In-house tool"
+tipo: "Development"
 nombre: "Open-ended survey coder"
 summary: "When saving costs and time coincides with a gain in effectiveness. How we use natural language processing (NLP) techniques and language models to code open-ended responses with a focus on the research question."
 problema: "In market research, open-ended questions are a double-edged sword: they capture a richness and specificity that's desirable, but quantifying them is always a challenge because of the ambiguity, semantic variety, and spelling errors they carry."

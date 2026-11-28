@@ -19,7 +19,6 @@ const proyectos = (await getCollection('proyectos', e => e.data.lang === lang &&
           href={localizedPath(lang, `/proyectos/${p.data.postId}/`)}
           nombre={p.data.nombre ?? p.data.title}
           tipo={p.data.tipo}
-          anio={p.data.date.slice(0, 4)}
           cover={p.data.cover}
           coverAlt={p.data.coverAlt}
         />

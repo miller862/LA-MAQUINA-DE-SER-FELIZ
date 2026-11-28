@@ -4,6 +4,7 @@ import { links } from '../../data/perfil';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
+const WEB3FORMS = 'https://api.web3forms.com/submit';
 ---
 
 <section class="bloque-rojo contacto__banda">
@@ -20,15 +21,18 @@ const { lang } = Astro.props;
 
 <section class="contenedor split contacto__form-seccion">
   <h2 class="eyebrow">{t(lang, 'contacto.form')}</h2>
-  <form class="formulario" name="contacto" method="POST" data-netlify="true" netlify-honeypot="sitio-web"
+  <form class="formulario" action={WEB3FORMS} method="POST"
         data-error={`${t(lang, 'contacto.error')} ${links.email}.`} data-gracias={t(lang, 'contacto.gracias')} data-enviando={t(lang, 'contacto.enviando')}>
-    <input type="hidden" name="form-name" value="contacto" />
+    {/* la clave de Web3Forms es pública por diseño: solo sirve para mandar a mi casilla */}
+    <input type="hidden" name="access_key" value="89b7122d-e6e8-45af-bd6d-05fa741aa34e" />
+    <input type="hidden" name="subject" value={`manuelmiller.com.ar · ${t(lang, 'nav.contacto')} (${lang.toUpperCase()})`} />
+    <input type="hidden" name="from_name" value="manuelmiller.com.ar" />
     <p class="visually-hidden">
-      <label>{t(lang, 'contacto.honeypot')} <input name="sitio-web" tabindex="-1" autocomplete="off" /></label>
+      <label>{t(lang, 'contacto.honeypot')} <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" /></label>
     </p>
     <label class="campo">
       <span class="eyebrow">{t(lang, 'contacto.nombre')}</span>
-      <input name="nombre" required autocomplete="name" />
+      <input name="name" required autocomplete="name" />
     </label>
     <label class="campo">
       <span class="eyebrow">{t(lang, 'contacto.mail')}</span>
@@ -36,7 +40,7 @@ const { lang } = Astro.props;
     </label>
     <label class="campo">
       <span class="eyebrow">{t(lang, 'contacto.mensaje')}</span>
-      <textarea name="mensaje" rows="7" required></textarea>
+      <textarea name="message" rows="7" required></textarea>
     </label>
     <p><button class="boton" type="submit">{t(lang, 'contacto.enviar')}</button></p>
     <p class="texto formulario__estado" role="status" aria-live="polite"></p>
@@ -70,7 +74,7 @@ const { lang } = Astro.props;
 </style>
 
 <script>
-  document.querySelectorAll<HTMLFormElement>('form[data-netlify]').forEach(form => {
+  document.querySelectorAll<HTMLFormElement>('form.formulario').forEach(form => {
     const estado = form.querySelector<HTMLElement>('.formulario__estado')!;
     const boton = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const textoBoton = boton.textContent;
@@ -79,12 +83,9 @@ const { lang } = Astro.props;
       boton.disabled = true;
       boton.textContent = form.dataset.enviando ?? '';
       try {
-        const r = await fetch('/', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString(),
-        });
-        if (!r.ok) throw new Error(String(r.status));
+        const r = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: new FormData(form) });
+        const datos = await r.json().catch(() => ({}));
+        if (!r.ok || !datos.success) throw new Error(datos.message ?? String(r.status));
         form.reset();
         estado.textContent = form.dataset.gracias ?? '';
       } catch {

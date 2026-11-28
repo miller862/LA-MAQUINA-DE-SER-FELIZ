@@ -3,11 +3,10 @@ interface Props {
   href: string;
   nombre: string;
   tipo: string;
-  anio: string;
   cover: string;
   coverAlt: string;
 }
-const { href, nombre, tipo, anio, cover, coverAlt } = Astro.props;
+const { href, nombre, tipo, cover, coverAlt } = Astro.props;
 ---
 
 <a class="ficha" href={href}>
@@ -15,7 +14,6 @@ const { href, nombre, tipo, anio, cover, coverAlt } = Astro.props;
   <span class="ficha__nombre"><span>{nombre}</span></span>
   <span class="ficha__pie">
     <span class="ficha__tipo">{tipo}</span>
-    <span class="ficha__anio">{anio}</span>
   </span>
 </a>
 
@@ -45,7 +43,6 @@ const { href, nombre, tipo, anio, cover, coverAlt } = Astro.props;
     border: 1px solid rgba(255,255,255,.5); border-radius: 30px; padding: .15rem .65rem;
     font: 700 .75rem/1.4 var(--font-ui); font-stretch: 75%; text-transform: uppercase; letter-spacing: .08em;
   }
-  .ficha__anio { font: 700 .875rem/1 var(--font-mono); }
   .ficha:hover img, .ficha:focus-visible img { transform: scale(1.2); }
   .ficha:hover .ficha__nombre, .ficha:focus-visible .ficha__nombre { opacity: 0; }
   @media (prefers-reduced-motion: reduce) { .ficha:hover img { transform: none; } }
