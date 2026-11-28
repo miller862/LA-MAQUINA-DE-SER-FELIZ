@@ -266,7 +266,7 @@ a:hover { color: var(--ink); }
 
 code, pre, kbd { font-family: var(--font-mono); font-size: .875em; }
 pre {
-  background: var(--paper-2);
+  background: var(--code-bg);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 1rem 1.25rem;
@@ -280,11 +280,11 @@ pre {
 .codigo { position: relative; margin-block: 1.75rem; }
 .codigo__titulo {
   font: 700 .75rem/1 var(--font-mono); color: var(--ink-soft);
-  padding: .6rem 1rem; background: var(--paper-2); border: 1px solid var(--line); border-bottom: 0;
+  padding: .6rem 1rem; background: var(--code-bg); border: 1px solid var(--line); border-bottom: 0;
   border-radius: var(--radius) var(--radius) 0 0;
 }
 .codigo__titulo + .astro-code { border-top-left-radius: 0; border-top-right-radius: 0; }
-.astro-code { background-color: var(--paper-2) !important; padding-inline: 0; }
+.astro-code { background-color: var(--code-bg) !important; padding-inline: 0; }
 .astro-code code { display: block; min-width: max-content; }
 .astro-code .line { display: inline-block; width: 100%; padding-inline: 1.25rem; }
 .astro-code .line.resaltada { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 3px 0 var(--accent); }
@@ -299,6 +299,12 @@ pre {
   color: var(--ink-soft); cursor: pointer; opacity: .85;
 }
 .codigo__copiar:hover, .codigo__copiar:focus-visible { opacity: 1; color: var(--ink); }
+
+/* Mapa de LeafletMap.astro (acá y no en el componente, para que no arrastre el CSS de Leaflet) */
+.mapa { height: var(--alto, 480px); border-radius: var(--radius); overflow: hidden; background: var(--paper-2); margin-block: 1.75rem; z-index: 0; }
+html:not(.js) .mapa { display: none; }
+.mapa .leaflet-tile-pane { filter: grayscale(1) contrast(.9) brightness(1.02); }
+:root[data-theme="dark"] .mapa .leaflet-tile-pane { filter: grayscale(1) invert(1) contrast(.85) brightness(.85); }
 
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-thumb { background: var(--ink-muted); border-radius: 5px; }

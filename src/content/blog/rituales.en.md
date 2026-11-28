@@ -3,7 +3,7 @@ title: "Why should we worry about the disappearance of rituals"
 date: "2026-06-18"
 description: "The risk we are taking by not stopping to make time habitable"
 tags: ["filosofia", "opinion"]
-cover: "/img/retratos/retrato-han.jpg"
+cover: "/img/retratos/retrato-han-800.jpg"
 lang: en
 postId: rituales
 ---

@@ -13,6 +13,8 @@
   --accent:     light-dark(#B1462A, #E0674A);
   --accent-big: light-dark(#C2502F, #E0674A);
   --line:       light-dark(rgba(22,24,29,.14), rgba(230,232,230,.16));
+  /* un punto más claro que --paper-2: el gris de los comentarios de Shiki necesita 4,5:1 */
+  --code-bg:    light-dark(#F7F7F5, #171B22);
   --on-accent:  var(--paper);
 
   /* el muro de ladrillos es oscuro en los dos temas, como en el carrusel */

@@ -33,7 +33,7 @@ const items = marquee[lang];
         <a class="boton" href={ruta('/proyectos/')}><span data-shuffle>{t(lang, 'home.verProyectos')}</span></a>
       </p>
     </div>
-    <figure class="figura hero__retrato reveal" style="--d:.6s">
+    <figure class="figura hero__retrato">
       <img src={hero.retrato.src} srcset={hero.retrato.srcset} sizes="(min-width: 992px) 560px, 100vw"
            width="640" height="640" alt={hero.retrato.alt[lang]} fetchpriority="high" />
     </figure>

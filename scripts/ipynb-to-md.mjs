@@ -41,7 +41,7 @@ export function convertir(nb, lang, nombre) {
   return { md: `---\nnotebook: ${nombre}\nlang: ${lang}\n---\n\n${partes.join('\n\n')}\n`, imagenes };
 }
 
-function main(raiz) {
+export function main(raiz) {
   const origen = join(raiz, 'notebooks');
   const destino = join(raiz, 'src/content/notebooks');
   rmSync(destino, { recursive: true, force: true });

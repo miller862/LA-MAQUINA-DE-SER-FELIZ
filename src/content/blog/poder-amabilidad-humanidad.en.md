@@ -3,7 +3,7 @@ title: "On power and kindness, on hopelessness and organising"
 date: "2026-11-02"
 description: "Power continues itself in sameness and the algorithm hands us back our own image. On kindness as the starting point of organising."
 tags: ["politica", "filosofia", "ia"]
-cover: "/img/retratos/retrato-papa.jpg"
+cover: "/img/retratos/retrato-papa-800.jpg"
 lang: en
 postId: poder-amabilidad-humanidad
 draft: false
@@ -57,7 +57,7 @@ This reality tailored to our taste is very dangerous, because it hands us the fu
 Isn't each of us watching a world made to measure from our own screen? Everyone's own continuation. Receiving an image of ourselves back from the world, we take pleasure in ourselves. We believe we have never been as powerful and as free as we are in the digital age. And in fact we have never been so short of power. Did anyone explain to you how your algorithm works? Careful: it may be someone else who is continuing themselves in you.
 
 <figure>
-<img src="/img/retratos/retrato-papa.jpg" alt="Ink portrait of Pope Leo XIV" />
+<img loading="lazy" decoding="async" src="/img/retratos/retrato-papa-800.jpg" alt="Ink portrait of Pope Leo XIV" />
 <figcaption>Leo XIV, author of <em>Magnifica humanitas</em>.</figcaption>
 </figure>
 

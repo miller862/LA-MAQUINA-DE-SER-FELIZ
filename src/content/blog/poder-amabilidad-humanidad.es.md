@@ -3,7 +3,7 @@ title: "Del poder y la amabilidad, de la desesperanza y la organización"
 date: "2026-11-02"
 description: "El poder se continúa en lo mismo y el algoritmo nos devuelve nuestra propia imagen. Sobre la amabilidad como punto de partida de la organización."
 tags: ["politica", "filosofia", "ia"]
-cover: "/img/retratos/retrato-papa.jpg"
+cover: "/img/retratos/retrato-papa-800.jpg"
 lang: es
 postId: poder-amabilidad-humanidad
 draft: false
@@ -57,7 +57,7 @@ Esta realidad a gusto y placer es muy peligrosa. Ya que nos reporta todo el goce
 ¿No está acaso cada uno viendo desde su pantalla un mundo a medida? La continuación de cada uno. Recibiendo del mundo una imagen de nosotros mismos nos gozamos de nosotros mismos. Creemos que nunca fuimos tan poderosos y libres como en la era digital. Y en realidad, nunca estuvimos más faltos de poder. ¿O acaso a vos te explicaron cómo funciona tu algoritmo? Ojo, quizás es otro el que se está continuando en vos.
 
 <figure>
-<img src="/img/retratos/retrato-papa.jpg" alt="Retrato a tinta del papa León XIV" />
+<img loading="lazy" decoding="async" src="/img/retratos/retrato-papa-800.jpg" alt="Retrato a tinta del papa León XIV" />
 <figcaption>León XIV, autor de <em>Magnifica humanitas</em>.</figcaption>
 </figure>
 

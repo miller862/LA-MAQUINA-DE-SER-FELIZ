@@ -10,6 +10,8 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { getLangFromUrl, getOppositeLocale, localizedPath, type Lang } from '../i18n';
+import tinosLatin from '@fontsource/tinos/files/tinos-latin-700-normal.woff2?url';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 
 interface Props {
   title?: string;
@@ -30,7 +32,7 @@ const {
   title = 'Manuel Miller',
   description = 'Politólogo y Data Scientist',
   lang = getLangFromUrl(Astro.url),
-  ogImage = '/fotopersonal.jpg',
+  ogImage = '/og.png',
   ogType = 'website',
   noindex = false,
   home = false,
@@ -54,10 +56,12 @@ const ogImageUrl = new URL(ogImage, site);
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <title>{fullTitle}</title>
+    <link rel="preload" href={tinosLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
 
-    <link rel="canonical" href={canonicalUrl} />
-    {Object.entries(alternos).map(([l, u]) => <link rel="alternate" hreflang={l} href={u} />)}
-    {alternos.es && <link rel="alternate" hreflang="x-default" href={alternos.es} />}
+    {!noindex && <link rel="canonical" href={canonicalUrl} />}
+    {!noindex && Object.entries(alternos).map(([l, u]) => <link rel="alternate" hreflang={l} href={u} />)}
+    {!noindex && alternos.es && <link rel="alternate" hreflang="x-default" href={alternos.es} />}
     <link rel="alternate" type="application/rss+xml" title="Manuel Miller" href={new URL(lang === 'en' ? '/en/rss.xml' : '/rss.xml', site)} />
     <link rel="sitemap" href="/sitemap-index.xml" />
 

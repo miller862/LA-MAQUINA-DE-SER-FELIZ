@@ -3,9 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "predev": "node scripts/ipynb-to-md.mjs",
     "dev": "astro dev",
-    "prebuild": "node scripts/ipynb-to-md.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "test": "node --test \"src/**/*.test.*\" \"scripts/*.test.mjs\""
