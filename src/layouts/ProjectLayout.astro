@@ -1,10 +1,12 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import Base from './Base.astro';
+import NotebookPlots from '../components/NotebookPlots.astro';
 import { t, type Lang } from '../i18n';
 import { otraVersion } from '../lib/contenido';
 import { tituloPartes, tituloPlano } from '../lib/titulo';
+import { repoSitio } from '../data/perfil';
 
 interface Props { entry: CollectionEntry<'proyectos'>; }
 const { entry } = Astro.props;
@@ -12,6 +14,15 @@ const d = entry.data;
 const lang = d.lang as Lang;
 const { Content } = await render(entry);
 const tieneCuerpo = (entry.body ?? '').trim().length > 0;
+
+const nb = d.notebook
+  ? (await getCollection('notebooks', e => e.data.notebook === d.notebook && e.data.lang === lang))[0]
+  : undefined;
+const Notebook = nb ? (await render(nb)).Content : undefined;
+const rutaNb = `${repoSitio.usuario}/${repoSitio.nombre}/blob/${repoSitio.rama}/notebooks/${d.notebook}.ipynb`;
+const enlacesNb = d.notebook
+  ? { github: `https://github.com/${rutaNb}`, colab: `https://colab.research.google.com/github/${rutaNb}` }
+  : undefined;
 const alterna = await otraVersion('proyectos', d.postId, lang, '/proyectos/');
 const ogImage = /\.(jpe?g|png|webp)$/i.test(d.cover) ? d.cover : undefined;
 
@@ -51,10 +62,12 @@ const datos = [
           <img src={d.cover} alt={d.coverAlt} />
           <figcaption class="credito">{d.coverAlt}</figcaption>
         </figure>
-        {(d.repo || d.demo) && (
+        {(d.repo || d.demo || enlacesNb) && (
           <p class="proyecto__acciones">
             {d.repo && <a class="boton" href={d.repo} rel="noopener"><span data-shuffle>{t(lang, 'ficha.repo')}</span></a>}
             {d.demo && <a class="boton" href={d.demo} rel="noopener"><span data-shuffle>{t(lang, 'ficha.demo')}</span></a>}
+            {enlacesNb && <a class="boton" href={enlacesNb.github} rel="noopener"><span data-shuffle>{t(lang, 'ficha.github')}</span></a>}
+            {enlacesNb && <a class="boton" href={enlacesNb.colab} rel="noopener"><span data-shuffle>{t(lang, 'ficha.colab')}</span></a>}
           </p>
         )}
       </div>
@@ -66,6 +79,16 @@ const datos = [
         <div class="prose prose--proyecto">
           <Content />
         </div>
+      </section>
+    )}
+
+    {Notebook && (
+      <section class="contenedor split proyecto__cuerpo" aria-labelledby="notebook">
+        <h2 class="eyebrow" id="notebook">{t(lang, 'ficha.notebook')}</h2>
+        <div class="prose prose--proyecto prose--notebook">
+          <Notebook />
+        </div>
+        <NotebookPlots notebook={d.notebook!} />
       </section>
     )}
   </article>

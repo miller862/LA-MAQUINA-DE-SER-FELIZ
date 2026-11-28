@@ -36,9 +36,16 @@ const proyectos = defineCollection({
     resultado: z.string(),
     repo:      z.string().url().optional(),
     demo:      z.string().url().optional(),
+    notebook:  z.string().optional(),
     cover:     z.string(),
     coverAlt:  z.string(),
   }),
 });
 
-export const collections = { blog, proyectos };
+// La genera scripts/ipynb-to-md.mjs a partir de notebooks/*.ipynb (no se versiona)
+const notebooks = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/notebooks' }),
+  schema: z.object({ notebook: z.string(), lang: z.enum(['es', 'en']) }),
+});
+
+export const collections = { blog, proyectos, notebooks };

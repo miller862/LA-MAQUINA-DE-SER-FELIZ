@@ -25,7 +25,9 @@ const { href, nombre, tipo, anio, cover, coverAlt } = Astro.props;
     border-radius: var(--radius); background: #0c0f0c; color: #F1F2F0; text-decoration: none;
   }
   .ficha img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t) var(--ease); }
-  .ficha::after { content: ''; position: absolute; inset: 0; background: rgba(10,11,14,.28); }
+  /* el velo deja leer el nombre blanco sobre portadas claras; al pasar el mouse se aclara y muestra la imagen */
+  .ficha::after { content: ''; position: absolute; inset: 0; background: rgba(10,11,14,.5); transition: opacity var(--t); }
+  .ficha:hover::after, .ficha:focus-visible::after { opacity: .45; }
   .ficha__nombre {
     position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 1.5rem;
     text-align: center; transition: opacity var(--t);
@@ -33,9 +35,10 @@ const { href, nombre, tipo, anio, cover, coverAlt } = Astro.props;
   .ficha__nombre span {
     font: 700 clamp(1.75rem, 3vw, 2.5rem)/.95 var(--font-titulo); text-transform: uppercase;
     display: inline-block; transform: scaleX(.79);
+    text-shadow: 0 0 1px rgba(255,248,236,.45), 0 0 9px rgba(255,240,222,.16), 0 3px 26px rgba(0,0,0,.65);
   }
   .ficha__pie {
-    position: absolute; inset: auto 0 0 0; z-index: 1; padding: 1.25rem 1.5rem;
+    position: absolute; inset: auto 0 0 0; z-index: 1; padding: .9rem 1.25rem; background: rgba(12,13,16,.62);
     display: flex; justify-content: space-between; align-items: center; gap: 1rem;
   }
   .ficha__tipo {

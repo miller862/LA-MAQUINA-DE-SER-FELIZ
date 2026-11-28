@@ -20,3 +20,8 @@ public/img/retratos/original-*
 
 # documentos de diseno (describen infraestructura privada)
 docs/
+
+# notebooks: el entorno de Python y lo que genera scripts/ipynb-to-md.mjs
+notebooks/.venv/
+src/content/notebooks/
+public/notebooks/

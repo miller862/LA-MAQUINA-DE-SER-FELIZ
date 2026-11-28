@@ -1,0 +1,146 @@
+---
+interface Props { notebook: string; }
+const { notebook } = Astro.props;
+---
+
+<div hidden data-notebook-datos={`/data/${notebook}/${notebook}.json`}></div>
+
+<style is:global>
+  .nb-plot, .nb-figura { margin-block: 1.75rem; }
+  .nb-plot img, .nb-figura img { border-radius: var(--radius); background: #fff; }
+  .nb-plot figure { margin: 0; }
+  .nb-plot svg { max-width: 100%; height: auto; overflow: visible; }
+  .nb-plot figcaption { font: .875rem/1.4 var(--font-mono); color: var(--ink-muted); margin-top: .5rem; }
+  .nb-controles { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; align-items: center; margin-bottom: 1rem; border: 0; padding: 0; }
+  .nb-controles legend { margin-bottom: .5rem; }
+  .nb-controles label { display: inline-flex; align-items: center; gap: .4rem; min-height: 44px; cursor: pointer; font: 700 .8125rem/1 var(--font-ui); font-stretch: 75%; text-transform: uppercase; letter-spacing: .06em; }
+  .nb-controles input[type="range"] { width: min(260px, 60vw); accent-color: var(--accent); }
+  .nb-controles input[type="radio"] { accent-color: var(--accent); width: 18px; height: 18px; }
+  .nb-controles output { font: 500 1rem/1 var(--font-mono); color: var(--ink); min-width: 2ch; }
+  .nb-tabla { width: 100%; border-collapse: collapse; margin-top: 1rem; font: .9375rem/1.4 var(--font-ui); font-variant-numeric: tabular-nums; }
+  .nb-tabla th, .nb-tabla td { text-align: right; padding: .45rem .6rem; border-bottom: 1px solid var(--line); }
+  .nb-tabla th:first-child, .nb-tabla td:first-child { text-align: left; }
+  .nb-tabla th { font: 700 .75rem/1.2 var(--font-ui); font-stretch: 75%; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
+</style>
+
+<script>
+  import type * as PlotTipos from '@observablehq/plot';
+  import { kmeans, type Punto } from '../lib/kmeans';
+
+  type Algoritmo = { labels: number[]; accuracy: number; ari: number; ms: number };
+  // Plot (con d3, ~280 KB) se baja recién cuando un gráfico está por entrar en pantalla
+  let Plot: typeof PlotTipos;
+  type Datos = { points: Punto[]; topics: number[]; algorithms: Record<string, Algoritmo> };
+
+  const en = document.documentElement.lang === 'en';
+  const T = en
+    ? { tema: 'Topic', grupo: 'Group', k: 'Number of groups (k)', inercia: 'inertia', iter: 'iterations', algoritmo: 'Algorithm', exactitud: 'Accuracy', ari: 'ARI', tiempo: 'Time (ms)', ver: 'Show', enVivo: 'K-means running in your browser on the same points' }
+    : { tema: 'Tema', grupo: 'Grupo', k: 'Cantidad de grupos (k)', inercia: 'inercia', iter: 'iteraciones', algoritmo: 'Algoritmo', exactitud: 'Exactitud', ari: 'ARI', tiempo: 'Tiempo (ms)', ver: 'Ver', enVivo: 'K-means corriendo en tu navegador sobre los mismos puntos' };
+  const num = new Intl.NumberFormat(en ? 'en-US' : 'es-AR', { maximumFractionDigits: 1 });
+  const dos = new Intl.NumberFormat(en ? 'en-US' : 'es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const pct = new Intl.NumberFormat(en ? 'en-US' : 'es-AR', { style: 'percent', maximumFractionDigits: 1 });
+
+  // paleta categórica validada (skill dataviz) para cada fondo; orden fijo, nunca se recicla
+  const CLARO = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+  const OSCURO = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
+  const paleta = () => (document.documentElement.dataset.theme === 'dark' ? OSCURO : CLARO);
+  const estilo = { background: 'transparent', color: 'var(--ink-soft)', fontFamily: 'var(--font-ui)', fontSize: '12px' };
+
+  function dispersion(ancho: number, puntos: Punto[], grupo: number[], nombre: string, extra: PlotTipos.Markish[] = []) {
+    const n = Math.max(...grupo) + 1;
+    const dominio = Array.from({ length: n }, (_, i) => `${nombre} ${i + 1}`);
+    const filas = puntos.map(([x, y], i) => ({ x, y, g: dominio[grupo[i]] }));
+    return Plot.plot({
+      width: ancho, height: Math.min(ancho, 560), style: estilo,
+      x: { label: null, ticks: 5 }, y: { label: null, ticks: 5 },
+      color: { domain: dominio, range: paleta().slice(0, n), legend: true },
+      marks: [Plot.dot(filas, { x: 'x', y: 'y', fill: 'g', r: 2.6, stroke: 'var(--paper)', strokeWidth: .5, tip: true }), ...extra],
+    });
+  }
+
+  const renderers: Record<string, (el: HTMLElement, datos: Datos, ancho: number, estado: Record<string, unknown>) => void> = {
+    datos(el, d, ancho) {
+      el.replaceChildren(dispersion(ancho, d.points, d.topics, T.tema));
+    },
+    'kmeans-k'(el, d, ancho, estado) {
+      // los controles se crean una vez: recrear el slider en cada `input` corta el arrastre
+      let figura = el.querySelector('figure');
+      if (!figura) {
+        const controles = document.createElement('div');
+        controles.className = 'nb-controles';
+        controles.innerHTML = `<label>${T.k} <input type="range" min="2" max="8" step="1" value="6"></label><output>6</output>`;
+        figura = document.createElement('figure');
+        el.replaceChildren(controles, figura);
+        controles.querySelector('input')!.addEventListener('input', e => {
+          estado.k = Number((e.target as HTMLInputElement).value);
+          controles.querySelector('output')!.textContent = String(estado.k);
+          renderers['kmeans-k'](el, d, ancho, estado);
+        });
+      }
+      const r = kmeans(d.points, (estado.k as number) ?? 6);
+      const centroides = Plot.dot(r.centroides, { x: '0', y: '1', symbol: 'times', r: 7, stroke: 'var(--ink)', strokeWidth: 2.5 });
+      figura.replaceChildren(
+        dispersion(ancho, d.points, r.etiquetas, T.grupo, [centroides]),
+        Object.assign(document.createElement('figcaption'), { textContent: `${T.enVivo}: ${T.inercia} ${num.format(r.inercia)} · ${r.iteraciones} ${T.iter}` }),
+      );
+    },
+    comparacion(el, d, ancho, estado) {
+      const nombres = Object.keys(d.algorithms);
+      const actual = (estado.algoritmo as string) ?? nombres[0];
+      const a = d.algorithms[actual];
+      const controles = document.createElement('fieldset');
+      controles.className = 'nb-controles';
+      controles.innerHTML = `<legend class="eyebrow">${T.ver}</legend>` + nombres.map(n =>
+        `<label><input type="radio" name="nb-algoritmo" value="${n}" ${n === actual ? 'checked' : ''}> ${n}</label>`).join('');
+      const figura = document.createElement('figure');
+      figura.append(
+        dispersion(ancho, d.points, a.labels, T.tema),
+        Object.assign(document.createElement('figcaption'), { textContent: `${actual}: ${T.exactitud.toLowerCase()} ${pct.format(a.accuracy)} · ARI ${dos.format(a.ari)}` }),
+      );
+      el.replaceChildren(controles, figura);
+      controles.addEventListener('change', e => {
+        estado.algoritmo = (e.target as HTMLInputElement).value;
+        renderers.comparacion(el, d, ancho, estado);
+        el.querySelector<HTMLInputElement>(`input[value="${estado.algoritmo}"]`)?.focus();
+      });
+    },
+    metricas(el, d, ancho) {
+      const filas = Object.entries(d.algorithms).flatMap(([nombre, a]) => [
+        { algoritmo: nombre, metrica: T.exactitud, valor: a.accuracy },
+        { algoritmo: nombre, metrica: T.ari, valor: a.ari },
+      ]);
+      const grafico = Plot.plot({
+        width: ancho, height: 280, style: estilo, marginBottom: 36,
+        fx: { label: null, padding: .15 }, x: { axis: null, padding: .08, domain: [T.exactitud, T.ari] },
+        y: { domain: [0, 1], grid: true, label: null, tickFormat: '.1f' },
+        color: { domain: [T.exactitud, T.ari], range: paleta().slice(0, 2), legend: true },
+        marks: [Plot.barY(filas, { fx: 'algoritmo', x: 'metrica', y: 'valor', fill: 'metrica', tip: true }), Plot.ruleY([0], { stroke: 'var(--ink-muted)' })],
+      });
+      const tabla = document.createElement('table');
+      tabla.className = 'nb-tabla';
+      tabla.innerHTML = `<thead><tr><th scope="col">${T.algoritmo}</th><th scope="col">${T.exactitud}</th><th scope="col">ARI</th><th scope="col">${T.tiempo}</th></tr></thead><tbody>` +
+        Object.entries(d.algorithms).map(([n, a]) => `<tr><th scope="row">${n}</th><td>${pct.format(a.accuracy)}</td><td>${dos.format(a.ari)}</td><td>${a.ms}</td></tr>`).join('') + '</tbody>';
+      el.replaceChildren(grafico, tabla);
+    },
+  };
+
+  async function iniciar() {
+    const fuente = document.querySelector<HTMLElement>('[data-notebook-datos]')?.dataset.notebookDatos;
+    const contenedores = [...document.querySelectorAll<HTMLElement>('.nb-plot[data-plot]')].filter(el => renderers[el.dataset.plot!]);
+    if (!fuente || !contenedores.length) return;
+    const [datos, modulo] = await Promise.all([fetch(fuente).then(r => r.json() as Promise<Datos>), import('@observablehq/plot')]);
+    Plot = modulo;
+    const estados = new Map<HTMLElement, Record<string, unknown>>(contenedores.map(el => [el, {}]));
+    const dibujar = (el: HTMLElement) => renderers[el.dataset.plot!](el, datos, Math.min(el.clientWidth || 640, 760), estados.get(el)!);
+    const todos = () => contenedores.forEach(dibujar);
+    todos();
+    new MutationObserver(todos).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    let ultimoAncho = innerWidth;
+    addEventListener('resize', () => { if (Math.abs(innerWidth - ultimoAncho) > 40) { ultimoAncho = innerWidth; todos(); } });
+  }
+  const primero = document.querySelector('.nb-plot[data-plot]');
+  if (primero) {
+    const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { io.disconnect(); iniciar(); } }, { rootMargin: '600px 0px' });
+    io.observe(primero);
+  }
+</script>

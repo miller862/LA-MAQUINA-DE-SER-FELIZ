@@ -286,3 +286,6 @@ export const idiomas: Record<Lang, string[]> = {
 };
 
 export const proyectosTitular: Texto = { es: '{{titular de la sección de proyectos}}', en: '{{works section headline}}' };
+
+// Repo del sitio en GitHub (si se renombra, GitHub redirige los links viejos)
+export const repoSitio = { usuario: 'miller862', nombre: 'LA-MAQUINA-DE-SER-FELIZ', rama: 'main' };
