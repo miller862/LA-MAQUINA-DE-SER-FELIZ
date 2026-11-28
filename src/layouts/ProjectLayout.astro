@@ -1,0 +1,93 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { render } from 'astro:content';
+import Base from './Base.astro';
+import { t, type Lang } from '../i18n';
+import { otraVersion } from '../lib/contenido';
+import { tituloPartes, tituloPlano } from '../lib/titulo';
+
+interface Props { entry: CollectionEntry<'proyectos'>; }
+const { entry } = Astro.props;
+const d = entry.data;
+const lang = d.lang as Lang;
+const { Content } = await render(entry);
+const tieneCuerpo = (entry.body ?? '').trim().length > 0;
+const alterna = await otraVersion('proyectos', d.postId, lang, '/proyectos/');
+const ogImage = /\.(jpe?g|png|webp)$/i.test(d.cover) ? d.cover : undefined;
+
+const datos = [
+  { key: 'ficha.problema', texto: d.problema },
+  { key: 'ficha.enfoque', texto: d.enfoque },
+  { key: 'ficha.stack', lista: d.stack },
+  { key: 'ficha.tecnicas', lista: d.tecnicas },
+  { key: 'ficha.resultado', texto: d.resultado },
+] as const;
+---
+
+<Base lang={lang} title={tituloPlano(d.title)} description={d.summary} ogType="article" ogImage={ogImage} otraVersion={alterna} layout="libre">
+  <article class="proyecto">
+    <header class="contenedor proyecto__cabecera">
+      <p class="eyebrow reveal">{d.date.slice(0, 4)} · {d.tipo}</p>
+      <h1 class="titular reveal" style="--d:.1s">
+        <span class="tinos-79">{tituloPartes(d.title).map(p => p.rojo ? <span class="en-rojo">{p.texto}</span> : p.texto)}</span>
+      </h1>
+    </header>
+
+    <div class="contenedor proyecto__ficha">
+      <dl class="proyecto__datos">
+        {datos.map((x, i) => (
+          <div class="reveal" style={`--d:${.15 + i * .05}s`}>
+            <dt class="eyebrow">{t(lang, x.key)}</dt>
+            <dd>
+              {'lista' in x
+                ? <ul class="proyecto__etiquetas">{x.lista.map(s => <li class="etiqueta">{s}</li>)}</ul>
+                : <p class="texto">{x.texto}</p>}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <div class="proyecto__lateral">
+        <figure class="figura proyecto__captura reveal" style="--d:.2s">
+          <img src={d.cover} alt={d.coverAlt} />
+          <figcaption class="credito">{d.coverAlt}</figcaption>
+        </figure>
+        {(d.repo || d.demo) && (
+          <p class="proyecto__acciones">
+            {d.repo && <a class="boton" href={d.repo} rel="noopener"><span data-shuffle>{t(lang, 'ficha.repo')}</span></a>}
+            {d.demo && <a class="boton" href={d.demo} rel="noopener"><span data-shuffle>{t(lang, 'ficha.demo')}</span></a>}
+          </p>
+        )}
+      </div>
+    </div>
+
+    {tieneCuerpo && (
+      <section class="contenedor split proyecto__cuerpo" aria-labelledby="detalle">
+        <h2 class="eyebrow" id="detalle">{t(lang, 'ficha.detalle')}</h2>
+        <div class="prose prose--proyecto">
+          <Content />
+        </div>
+      </section>
+    )}
+  </article>
+</Base>
+
+<style>
+  .proyecto { padding-top: clamp(2.5rem, 6vw, 4.5rem); }
+  .proyecto__cabecera { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .proyecto__cabecera .titular { max-width: 22ch; }
+
+  .proyecto__ficha { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem 48px; padding-bottom: var(--section); }
+  @media (min-width: 992px) { .proyecto__ficha { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+
+  .proyecto__datos { display: grid; gap: 1.75rem; }
+  .proyecto__datos > div { display: grid; gap: .5rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .proyecto__etiquetas { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
+
+  .proyecto__lateral { display: grid; gap: 1.25rem; }
+  @media (min-width: 992px) { .proyecto__lateral { position: sticky; top: 2rem; } }
+  .proyecto__captura { background: var(--paper-2); }
+  .proyecto__captura img { height: auto; }
+  .proyecto__acciones { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+  .proyecto__cuerpo { padding-bottom: var(--section); }
+</style>

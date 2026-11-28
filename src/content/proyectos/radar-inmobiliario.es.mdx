@@ -1,0 +1,26 @@
+---
+title: "{{título del radar inmobiliario}}"
+date: "2026-11-28"
+lang: "es"
+postId: "radar-inmobiliario"
+order: 2
+featured: true
+tipo: "{{tipo}}"
+nombre: "Radar inmobiliario"
+summary: "{{una o dos líneas para la card}}"
+problema: "{{problema}}"
+enfoque: "{{enfoque}}"
+stack: ["{{stack}}"]
+tecnicas: ["{{técnicas}}"]
+resultado: "{{resultado}}"
+cover: "/img/proyectos/radar-captura.jpg"
+coverAlt: "{{texto alternativo de la captura}}"
+draft: true
+---
+import LeafletMap from '../../components/LeafletMap.astro';
+
+{/* El GeoJSON congelado de avisos va en public/data/radar/avisos.geojson */}
+
+<LeafletMap geojson="/data/radar/avisos.geojson" etiqueta="Mapa de avisos de alquiler en Buenos Aires" />
+
+{'{{cuerpo opcional del proyecto}}'}

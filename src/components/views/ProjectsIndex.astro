@@ -1,0 +1,42 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from '../ProjectCard.astro';
+import { isPublished } from '../../content/visibility';
+import { t, localizedPath, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const proyectos = (await getCollection('proyectos', e => e.data.lang === lang && isPublished(e)))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+
+<section class="contenedor indice seccion">
+  <h1 class="titular titular--seccion reveal"><span class="tinos-79">{t(lang, 'nav.proyectos')}</span></h1>
+  <ul class="indice__grilla">
+    {proyectos.map((p, i) => (
+      <li class="indice__item reveal" style={`--d:${(i % 3) * .1}s`}>
+        <ProjectCard
+          href={localizedPath(lang, `/proyectos/${p.data.postId}/`)}
+          nombre={p.data.nombre ?? p.data.title}
+          tipo={p.data.tipo}
+          anio={p.data.date.slice(0, 4)}
+          cover={p.data.cover}
+          coverAlt={p.data.coverAlt}
+        />
+        <p class="texto">{p.data.summary}</p>
+        <ul class="indice__stack" aria-label={t(lang, 'ficha.stack')}>
+          {p.data.stack.map(s => <li class="etiqueta">{s}</li>)}
+        </ul>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .indice { padding-top: clamp(2.5rem, 6vw, 4.5rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .indice__grilla { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem 24px; }
+  @media (min-width: 768px) { .indice__grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .indice__grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .indice__item { display: grid; gap: 1rem; align-content: start; }
+  .indice__stack { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
+</style>

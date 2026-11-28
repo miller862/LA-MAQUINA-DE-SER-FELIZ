@@ -1,0 +1,46 @@
+---
+interface Props {
+  geojson: string;
+  etiqueta: string;
+  alto?: string;
+}
+const { geojson, etiqueta, alto = '480px' } = Astro.props;
+---
+
+<div class="mapa" data-geojson={geojson} role="region" aria-label={etiqueta} style={`--alto:${alto}`}></div>
+
+<style>
+  .mapa { height: var(--alto); border-radius: var(--radius); overflow: hidden; background: var(--paper-2); margin-block: 1.75rem; z-index: 0; }
+  html:not(.js) .mapa { display: none; }
+  /* tiles de OSM llevados a la paleta del sitio: grises en claro, invertidos en oscuro */
+  .mapa :global(.leaflet-tile-pane) { filter: grayscale(1) contrast(.9) brightness(1.02); }
+  :global(:root[data-theme="dark"]) .mapa :global(.leaflet-tile-pane) { filter: grayscale(1) invert(1) contrast(.85) brightness(.85); }
+</style>
+
+<script>
+  import L from 'leaflet';
+  import 'leaflet/dist/leaflet.css';
+
+  document.querySelectorAll<HTMLElement>('.mapa[data-geojson]').forEach(async el => {
+    const mapa = L.map(el, { scrollWheelZoom: false }).setView([-34.6037, -58.3816], 12);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+    }).addTo(mapa);
+
+    const acento = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#B1462A';
+    try {
+      const datos = await (await fetch(el.dataset.geojson!)).json();
+      const capa = L.geoJSON(datos, {
+        pointToLayer: (_, latlng) => L.circleMarker(latlng, { radius: 5, color: acento, weight: 1, fillOpacity: .75 }),
+        onEachFeature: (f, capa) => {
+          const props = Object.entries(f.properties ?? {}).map(([k, v]) => `<strong>${k}</strong>: ${v}`).join('<br>');
+          if (props) capa.bindPopup(props);
+        },
+      }).addTo(mapa);
+      if (capa.getBounds().isValid()) mapa.fitBounds(capa.getBounds(), { padding: [24, 24] });
+    } catch {
+      // sin GeoJSON (todavía) el mapa queda solo con la base
+    }
+  });
+</script>

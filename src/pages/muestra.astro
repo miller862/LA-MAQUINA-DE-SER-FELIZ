@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { Content as CodigoMuestra } from '../components/muestra-codigo.md';
 
 const colores = ['--paper', '--paper-2', '--ink', '--ink-soft', '--ink-muted', '--accent', '--accent-big', '--line'];
 ---
@@ -48,6 +49,7 @@ const colores = ['--paper', '--paper-2', '--ink', '--ink-soft', '--ink-muted', '
           <footer>— Las Pelotas, <cite>Los Dos</cite></footer>
         </blockquote>
         <p>Código en línea: <code>df.groupby("ola")</code>.</p>
+        <CodigoMuestra />
         <pre><code>import pandas as pd
 df = pd.read_csv("respuestas.csv")
 df["texto"].str.lower().value_counts().head(10)</code></pre>

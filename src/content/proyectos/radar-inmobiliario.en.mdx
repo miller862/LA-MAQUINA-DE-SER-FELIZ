@@ -1,0 +1,24 @@
+---
+title: "{{real estate radar title}}"
+date: "2026-11-28"
+lang: "en"
+postId: "radar-inmobiliario"
+order: 2
+featured: true
+tipo: "{{type}}"
+nombre: "Real estate radar"
+summary: "{{one or two lines for the card}}"
+problema: "{{problem}}"
+enfoque: "{{approach}}"
+stack: ["{{stack}}"]
+tecnicas: ["{{techniques}}"]
+resultado: "{{result}}"
+cover: "/img/proyectos/radar-captura.jpg"
+coverAlt: "{{capture alt text}}"
+draft: true
+---
+import LeafletMap from '../../components/LeafletMap.astro';
+
+<LeafletMap geojson="/data/radar/avisos.geojson" etiqueta="Map of rental listings in Buenos Aires" />
+
+{'{{optional project body}}'}
