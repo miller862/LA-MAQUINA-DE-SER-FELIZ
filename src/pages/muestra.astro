@@ -1,24 +1,23 @@
 ---
 import Base from '../layouts/Base.astro';
-import Ladrillos from '../components/Ladrillos.astro';
 
 const colores = ['--paper', '--paper-2', '--ink', '--ink-soft', '--ink-muted', '--accent', '--accent-big', '--line'];
 ---
 
 <Base title="Muestra del sistema visual" noindex>
   <div class="muestra">
-    <div class="nombre-gigante" aria-hidden="true"><span>Miller</span></div>
+    <div class="nombre-gigante" aria-hidden="true"><span class="nombre-gigante__texto">Miller</span></div>
 
     <section class="bloque">
       <p class="eyebrow">Politólogo · Data Scientist</p>
-      <h1 class="titular"><span class="tinos-79" style="display:block">Transformo <span class="en-rojo">datos en decisiones</span> para marcas y políticas públicas</span></h1>
+      <h1 class="titular"><span class="tinos-79">Transformo <span class="en-rojo">datos en decisiones</span> para marcas y políticas públicas</span></h1>
       <p class="lead">Trabajo con Python, R y SQL aplicados a investigación cuantitativa, modelado estadístico y geoanálisis.</p>
       <p><a class="boton" href="#">Ver proyectos</a></p>
     </section>
 
     <section class="bloque">
       <p class="eyebrow">Sobre mí</p>
-      <h2 class="titular titular--seccion"><span class="tinos-79" style="display:block">Creo en el aprovechamiento de los datos para el diseño de <span class="en-rojo">políticas públicas</span></span></h2>
+      <h2 class="titular titular--seccion"><span class="tinos-79">Creo en el aprovechamiento de los datos para el diseño de <span class="en-rojo">políticas públicas</span></span></h2>
       <p class="texto">Soy un científico de datos en la práctica, con título de politólogo en lo formal.</p>
       <h3 class="titulo-ficha">Codificador de preguntas abiertas</h3>
       <p class="meta">2026-07-10 · 8 min</p>
@@ -58,11 +57,10 @@ df["texto"].str.lower().value_counts().head(10)</code></pre>
 
   <section class="bloque-rojo banda">
     <p class="eyebrow" style="color:inherit">Contacto</p>
-    <p class="titular titular--seccion"><span class="tinos-79" style="display:block">Hablemos</span></p>
+    <p class="titular titular--seccion"><span class="tinos-79">Hablemos</span></p>
     <p><a href="mailto:mamiller862@gmail.com">mamiller862@gmail.com</a></p>
   </section>
 
-  <Ladrillos />
 </Base>
 
 <style>

@@ -1,0 +1,208 @@
+---
+import { getCollection } from 'astro:content';
+import ProjectCard from '../ProjectCard.astro';
+import { isPublished } from '../../content/visibility';
+import { t, localizedPath, formatDate, type Lang } from '../../i18n';
+import { hero, tecnologias, manifiesto, analisis, marquee, parallax, proyectosTitular } from '../../data/perfil';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const ruta = (p: string) => localizedPath(lang, p);
+const deLang = (e: { data: { lang: string; draft?: boolean; postId: string } }) => e.data.lang === lang && isPublished(e);
+
+const proyectos = (await getCollection('proyectos', deLang))
+  .filter(p => p.data.featured)
+  .sort((a, b) => a.data.order - b.data.order)
+  .slice(0, 3);
+const notas = (await getCollection('blog', deLang))
+  .sort((a, b) => b.data.date.localeCompare(a.data.date))
+  .slice(0, 2);
+
+const [hA, hRojo, hB] = hero.titular[lang];
+const [mA, mRojo, mB] = manifiesto.titular[lang];
+const items = marquee[lang];
+---
+
+<section class="hero seccion">
+  <div class="contenedor hero__grid">
+    <div class="hero__texto">
+      <p class="eyebrow reveal" style="--d:.3s">{hero.eyebrow[lang]}</p>
+      <h1 class="titular reveal" style="--d:.4s"><span class="tinos-79">{hA}<span class="en-rojo">{hRojo}</span>{hB}</span></h1>
+      <p class="lead reveal" style="--d:.5s">{hero.bajada[lang]}</p>
+      <p class="reveal" style="--d:.6s">
+        <a class="boton" href={ruta('/proyectos/')}><span data-shuffle>{t(lang, 'home.verProyectos')}</span></a>
+      </p>
+    </div>
+    <figure class="figura hero__retrato reveal" style="--d:.6s">
+      <img src={hero.retrato.src} srcset={hero.retrato.srcset} sizes="(min-width: 992px) 560px, 100vw"
+           width="640" height="640" alt={hero.retrato.alt[lang]} fetchpriority="high" />
+    </figure>
+  </div>
+  <div class="contenedor">
+    <h2 class="visually-hidden">{t(lang, 'home.herramientas')}</h2>
+    <ul class="tira reveal" data-dir="right" style="--d:.2s">
+      {tecnologias.map(x => <li>{x}</li>)}
+    </ul>
+  </div>
+</section>
+
+<section class="seccion contenedor split">
+  <h2 class="eyebrow reveal">{t(lang, 'nav.sobre')}</h2>
+  <div class="manifiesto">
+    <p class="titular titular--seccion reveal" style="--d:.1s"><span class="tinos-79">{mA}<span class="en-rojo">{mRojo}</span>{mB}</span></p>
+    <div class="manifiesto__parrafos">
+      {manifiesto.parrafos[lang].map((p, i) => <p class="texto reveal" style={`--d:${.2 + i * .1}s`}>{p}</p>)}
+    </div>
+    <a class="enlace reveal" href={ruta('/sobre-mi/')}><span data-shuffle>{t(lang, 'nav.sobre')}</span> →</a>
+  </div>
+</section>
+
+<section class="seccion contenedor analisis">
+  <div class="analisis__imagen" data-parallax>
+    <img src={parallax.src} alt={parallax.alt[lang]} loading="lazy" decoding="async" width="800" height="1000" />
+    <span class="analisis__rotulo" aria-hidden="true">{t(lang, 'home.analisis')}</span>
+  </div>
+  <div>
+    <h2 class="eyebrow analisis__eyebrow">{t(lang, 'home.analisis')}</h2>
+    <ul class="analisis__grilla">
+      {analisis.map((a, i) => (
+        <li class="reveal" data-dir="right" style={`--d:${(i % 2) * .1 + Math.floor(i / 2) * .1}s`}>
+          <h3 class="titulo-ficha">{a.titulo[lang]}</h3>
+          <p class="texto">{a.texto[lang]}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<section class="seccion contenedor split">
+  <h2 class="eyebrow reveal">{t(lang, 'nav.proyectos')}</h2>
+  <div class="proyectos">
+    <p class="titular titular--seccion reveal" style="--d:.1s"><span class="tinos-79">{proyectosTitular[lang]}</span></p>
+    <ul class="proyectos__grilla">
+      {proyectos.map((p, i) => (
+        <li class="reveal" data-dir="right" style={`--d:${i * .1}s`}>
+          <ProjectCard
+            href={ruta(`/proyectos/${p.data.postId}/`)}
+            nombre={p.data.nombre ?? p.data.title}
+            tipo={p.data.tipo}
+            anio={p.data.date.slice(0, 4)}
+            cover={p.data.cover}
+            coverAlt={p.data.coverAlt}
+          />
+        </li>
+      ))}
+    </ul>
+    <a class="enlace" href={ruta('/proyectos/')}><span data-shuffle>{t(lang, 'home.todosProyectos')}</span> →</a>
+  </div>
+</section>
+
+<section class="marquee seccion" aria-hidden="true">
+  <div class="marquee__escala">
+    <div class="marquee__pista">
+      {[...items, ...items].map(x => <span>{x}</span>)}
+    </div>
+  </div>
+</section>
+
+<section class="seccion contenedor split">
+  <h2 class="eyebrow reveal">{t(lang, 'home.delBlog')}</h2>
+  <div>
+    <ul class="notas">
+      {notas.map((n, i) => (
+        <li class="nota reveal" data-dir="right" style={`--d:${i * .1}s`}>
+          {n.data.cover
+            ? <img src={n.data.cover} alt="" loading="lazy" decoding="async" width="100" height="100" />
+            : <span class="nota__sin-imagen" aria-hidden="true"></span>}
+          <div>
+            <p class="meta"><time datetime={n.data.date}>{formatDate(lang, n.data.date)}</time></p>
+            <h3 class="titulo-ficha"><a href={ruta(`/blog/${n.data.postId}/`)}>{n.data.title}</a></h3>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <a class="enlace" href={ruta('/blog/')}><span data-shuffle>{t(lang, 'home.todoElBlog')}</span> →</a>
+  </div>
+</section>
+
+<section class="bloque-rojo banda">
+  <div class="contenedor">
+    <h2 class="eyebrow">{t(lang, 'nav.contacto')}</h2>
+    <a class="banda__cta" href={ruta('/contacto/')}><span>{t(lang, 'cta.hablemos')}</span></a>
+  </div>
+</section>
+
+<style>
+  .hero { padding-top: clamp(2.5rem, 5vw, 60px); }
+  .hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem 48px; align-items: center; }
+  .hero__texto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; justify-items: start; }
+  .hero__retrato { aspect-ratio: 1; }
+  @media (min-width: 992px) { .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+  .tira {
+    list-style: none; display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-top: 60px;
+    padding-top: 1.5rem; border-top: 1px solid var(--line);
+  }
+  .tira li {
+    font: 700 1rem/1.2 var(--font-ui); font-stretch: 75%; text-transform: uppercase; letter-spacing: .08em;
+    color: var(--ink-muted); transition: color var(--t);
+  }
+  .tira li:hover { color: var(--ink); }
+
+  .manifiesto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; justify-items: start; }
+  .manifiesto__parrafos { display: grid; gap: 1.25rem 24px; }
+  @media (min-width: 768px) { .manifiesto__parrafos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+  .analisis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .analisis__imagen { display: none; }
+  .analisis__grilla { list-style: none; display: grid; gap: 2rem 24px; margin-top: 1.25rem; }
+  .analisis__grilla li { display: grid; gap: .5rem; align-content: start; }
+  @media (min-width: 768px) { .analisis__grilla { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  @media (min-width: 992px) {
+    .analisis { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: stretch; }
+    .analisis__imagen {
+      display: block; position: relative; overflow: hidden; border-radius: var(--radius); min-height: 520px;
+      background: var(--paper-2);
+    }
+    .analisis__imagen img { position: absolute; left: 0; top: -15%; width: 100%; height: 130%; object-fit: cover; will-change: transform; }
+    .analisis__rotulo {
+      position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+      font: 700 clamp(2.5rem, 4vw, 3.5rem)/1 var(--font-titulo); text-transform: uppercase; color: #F1F2F0;
+      scale: .79 1; text-shadow: 0 0 1px rgba(255,248,236,.45), 0 3px 26px rgba(0,0,0,.65);
+    }
+    .analisis__eyebrow { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .analisis__grilla { margin-top: 0; }
+  }
+
+  .proyectos { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; justify-items: start; }
+  .proyectos__grilla { list-style: none; display: grid; gap: 24px; width: 100%; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 768px) { .proyectos__grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+  .marquee { overflow: hidden; user-select: none; }
+  .marquee__escala { width: 126.58%; transform: scaleX(.79); transform-origin: 0 0; }
+  .marquee__pista { display: flex; width: max-content; animation: marquee 45s linear infinite; }
+  .marquee__pista span {
+    font: 700 clamp(4.5rem, 9vw, 120px)/1 var(--font-titulo); text-transform: uppercase;
+    white-space: nowrap; padding-right: .35em; color: var(--ink);
+  }
+  .marquee__pista span:nth-child(even) { -webkit-text-stroke: 1px var(--ink); -webkit-text-fill-color: transparent; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .marquee__pista { animation: none; } }
+
+  .notas { list-style: none; display: grid; gap: 2rem 24px; margin-bottom: 2rem; }
+  @media (min-width: 768px) { .notas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .nota { display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 1.25rem; align-items: center; }
+  .nota img, .nota__sin-imagen { width: 100px; height: 100px; object-fit: cover; border-radius: var(--radius); background: var(--paper-2); }
+  .nota .titulo-ficha a { color: var(--ink); text-decoration: none; }
+  .nota .titulo-ficha a:hover { color: var(--accent); }
+  .nota div { display: grid; gap: .4rem; }
+
+  .banda { padding-block: clamp(3rem, 7vw, 6rem); }
+  .banda .contenedor { display: grid; gap: 1rem; }
+  .banda__cta { color: inherit; text-decoration: none; }
+  .banda__cta span {
+    display: block; width: 126.58%; transform: scaleX(.79); transform-origin: 0 0;
+    font: 700 clamp(4rem, 13vw, 11rem)/.88 var(--font-titulo); text-transform: uppercase; letter-spacing: -.005em;
+  }
+  .banda__cta:hover span { text-decoration: underline; text-decoration-thickness: 4px; text-underline-offset: .08em; }
+</style>

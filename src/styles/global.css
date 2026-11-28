@@ -36,10 +36,18 @@ a:hover { color: var(--ink); }
 .contenedor { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 .seccion { padding-bottom: var(--section); }
 
+/* Patrón base: etiqueta a la izquierda (2 de 12) y contenido a la derecha (10 de 12) */
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem 24px; }
+@media (min-width: 992px) {
+  .split { grid-template-columns: minmax(0, 2fr) minmax(0, 10fr); }
+  .split > .eyebrow { padding-top: .6rem; }
+}
+
 /* ── Tipografía ─────────────────────────────────────────────────────────── */
 
 /* Tinos al 79 %: el width compensa la compresión para que el texto corte igual (skill tipografia-evangelion) */
 .tinos-79 {
+  display: block;
   font-family: var(--font-titulo);
   font-weight: 700;
   transform: scaleX(.79);
@@ -51,7 +59,7 @@ a:hover { color: var(--ink); }
 /* Nombre a todo el ancho sin JS: --ancho-em es el ancho del texto en Tinos Bold, con tracking,
    ya comprimido al 79 %. Para "MILLER": 4,0562 em − 6 × 0,005 em = 4,0262 em × 0,79 = 3,1807 em. */
 .nombre-gigante { container-type: inline-size; overflow: hidden; }
-.nombre-gigante > span {
+.nombre-gigante__texto {
   display: block;
   font-family: var(--font-titulo);
   font-weight: 700;
@@ -67,6 +75,9 @@ a:hover { color: var(--ink); }
 }
 
 .titular {
+  /* sin esto, la palabra más larga sin comprimir ensancha la columna de la grilla que lo contiene */
+  min-width: 0;
+  justify-self: stretch;
   font-family: var(--font-titulo);
   font-weight: 700;
   font-size: clamp(2.75rem, 5.5vw, 4.5rem);
@@ -148,6 +159,21 @@ a:hover { color: var(--ink); }
 }
 .boton:hover { background: var(--ink); color: var(--paper); }
 
+/* Enlace del menú y de las redes: subrayado de 2 px que crece; fijo en la página actual */
+.enlace {
+  position: relative; display: inline-block;
+  font: 800 1rem/1.2 var(--font-ui); font-stretch: 75%; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--ink); text-decoration: none; padding-block: .35rem;
+}
+.enlace::after {
+  content: ''; position: absolute; left: 0; bottom: 0; height: 2px; width: 0;
+  background: currentColor; transition: width var(--t) var(--ease);
+}
+.enlace:hover { color: var(--ink); }
+.enlace:hover::after, .enlace.es-activo::after { width: 100%; }
+
+[data-shuffle] { display: inline-block; white-space: nowrap; }
+
 /* ── Movimiento ─────────────────────────────────────────────────────────── */
 
 .js .reveal {
@@ -156,10 +182,41 @@ a:hover { color: var(--ink); }
   transition: opacity 1s var(--ease), transform 1s var(--ease);
   transition-delay: var(--d, 0s);
 }
+.js .reveal[data-dir="down"]  { transform: translateY(-32px); }
+/* las entradas laterales solo con margen de sobra: si no, asoman por el borde y dan scroll horizontal */
+.js .reveal[data-dir="right"], .js .reveal[data-dir="left"] { transform: translateY(32px); }
+@media (min-width: 1280px) {
+  .js .reveal[data-dir="right"] { transform: translateX(32px); }
+  .js .reveal[data-dir="left"]  { transform: translateX(-32px); }
+}
 .js .reveal.is-in { opacity: 1; transform: none; }
 
+.loader { display: none; }
+.con-loader .loader {
+  display: grid; place-items: center;
+  position: fixed; inset: 0; z-index: 20000; background: var(--paper);
+  transition: opacity .5s ease;
+}
+.loader.fuera { opacity: 0; pointer-events: none; }
+.loader span {
+  width: 28px; height: 28px; border-radius: 50%;
+  border: 2px solid var(--line); border-top-color: var(--accent);
+  animation: girar .8s linear infinite;
+}
+@keyframes girar { to { transform: rotate(1turn); } }
+
+/* Barra de progreso vertical: alto en px igual al porcentaje de scroll, sobre una pista de 100 px */
+.progreso {
+  position: fixed; left: 43px; top: calc(50% - 50px); z-index: 50;
+  width: 2px; height: 0; background: var(--accent);
+  opacity: 0; transition: opacity var(--t);
+}
+.progreso::before { content: ''; position: absolute; top: 0; left: 0; width: 2px; height: 100px; background: var(--line); z-index: -1; }
+.progreso.visible { opacity: 1; }
+@media (max-width: 767px) { .progreso { display: none; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .js .reveal { opacity: 1; transform: none; transition: none; }
+  .js .reveal, .js .reveal[data-dir] { opacity: 1; transform: none; transition: none; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 

@@ -9,7 +9,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { getLangFromUrl, localizedPath, type Lang } from '../i18n';
+import { getLangFromUrl, getOppositeLocale, localizedPath, type Lang } from '../i18n';
 
 interface Props {
   title?: string;
@@ -20,8 +20,14 @@ interface Props {
   /** 'article' para posts, 'website' para el resto */
   ogType?: 'website' | 'article';
   noindex?: boolean;
+  /** Versión en el otro idioma. existe: false → el toggle va a otra página y no se emite su hreflang. */
+  otraVersion?: { href: string; existe: boolean };
+  home?: boolean;
+  /** 'contenido' encierra el main en la columna vieja; las páginas rediseñadas usan 'libre' */
+  layout?: 'libre' | 'contenido';
 }
 
+const path = Astro.url.pathname;
 const {
   title = 'Manuel Miller',
   description = 'Politólogo y Data Scientist',
@@ -29,13 +35,17 @@ const {
   ogImage = '/fotopersonal.jpg',
   ogType = 'website',
   noindex = false,
+  home = false,
+  layout = home ? 'libre' : 'contenido',
 } = Astro.props;
+const otro = getOppositeLocale(lang);
+const otraVersion = Astro.props.otraVersion ?? { href: localizedPath(otro, path), existe: true };
 
 const fullTitle = title === 'Manuel Miller' ? title : `${title} — Manuel Miller`;
 const site = Astro.site ?? new URL('https://manuelmiller.com.ar');
-const canonicalUrl = new URL(Astro.url.pathname, site);
-const esUrl = new URL(localizedPath('es', Astro.url.pathname), site);
-const enUrl = new URL(localizedPath('en', Astro.url.pathname), site);
+const canonicalUrl = new URL(path, site);
+const alternos: Partial<Record<Lang, URL>> = { [lang]: canonicalUrl };
+if (otraVersion.existe) alternos[otro] = new URL(otraVersion.href, site);
 const ogImageUrl = new URL(ogImage, site);
 ---
 
@@ -48,15 +58,12 @@ const ogImageUrl = new URL(ogImage, site);
     {noindex && <meta name="robots" content="noindex" />}
     <title>{fullTitle}</title>
 
-    <!-- SEO: canonical + alternates por idioma -->
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="alternate" hreflang="es" href={esUrl} />
-    <link rel="alternate" hreflang="en" href={enUrl} />
-    <link rel="alternate" hreflang="x-default" href={esUrl} />
+    {Object.entries(alternos).map(([l, u]) => <link rel="alternate" hreflang={l} href={u} />)}
+    {alternos.es && <link rel="alternate" hreflang="x-default" href={alternos.es} />}
     <link rel="alternate" type="application/rss+xml" title="Manuel Miller" href={new URL(lang === 'en' ? '/en/rss.xml' : '/rss.xml', site)} />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <!-- Open Graph / Twitter -->
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -72,36 +79,43 @@ const ogImageUrl = new URL(ogImage, site);
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon-512.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <!-- Tema previo a hidratación, evita "flash" -->
+    <!-- Antes de pintar: tema (evita el flash), clase js y loader solo en la primera página de la sesión -->
     <script is:inline>
       (function () {
-        document.documentElement.classList.add('js');
+        var root = document.documentElement;
+        root.classList.add('js');
         try {
-          const stored = localStorage.getItem('theme');
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          const theme = stored || (prefersDark ? 'dark' : 'light');
-          document.documentElement.setAttribute('data-theme', theme);
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
+          var stored = localStorage.getItem('theme');
+          var prefersDark = matchMedia('(prefers-color-scheme: dark)').matches;
+          root.setAttribute('data-theme', stored || (prefersDark ? 'dark' : 'light'));
+        } catch (e) {}
+        try {
+          if (!sessionStorage.getItem('visto') && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('con-loader');
+        } catch (e) {}
       })();
     </script>
   </head>
   <body>
+    <div id="loader" class="loader" aria-hidden="true"><span></span></div>
+    <div id="progreso" class="progreso" aria-hidden="true"></div>
     <a class="skip-link" href="#contenido">{lang === 'en' ? 'Skip to content' : 'Saltar al contenido'}</a>
-    <Header lang={lang} currentPath={Astro.url.pathname} />
-    <main id="contenido">
+    <Header lang={lang} currentPath={path} altPath={otraVersion.href} variant={home ? 'home' : 'internal'} />
+    <main id="contenido" class={`main main--${layout}`}>
       <slot />
     </main>
     <Footer lang={lang} />
   </body>
 </html>
 
+<script>
+  import '../scripts/motion';
+</script>
+
 <style is:global>
-  main {
+  .main--contenido {
     min-height: calc(100vh - 140px);
-    padding: 0 1.5rem;
-    max-width: 1180px;
+    padding: 0 var(--gutter);
+    max-width: var(--container);
     margin: 0 auto;
   }
 </style>

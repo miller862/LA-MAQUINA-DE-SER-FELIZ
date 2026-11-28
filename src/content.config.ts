@@ -27,6 +27,7 @@ const proyectos = defineCollection({
     order:     z.number(),
     featured:  z.boolean().default(false),
     tipo:      z.string(),
+    nombre:    z.string().optional(),
     summary:   z.string(),
     problema:  z.string(),
     enfoque:   z.string(),

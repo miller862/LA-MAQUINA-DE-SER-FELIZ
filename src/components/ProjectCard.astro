@@ -1,0 +1,49 @@
+---
+interface Props {
+  href: string;
+  nombre: string;
+  tipo: string;
+  anio: string;
+  cover: string;
+  coverAlt: string;
+}
+const { href, nombre, tipo, anio, cover, coverAlt } = Astro.props;
+---
+
+<a class="ficha" href={href}>
+  <img src={cover} alt={coverAlt} loading="lazy" decoding="async" />
+  <span class="ficha__nombre"><span>{nombre}</span></span>
+  <span class="ficha__pie">
+    <span class="ficha__tipo">{tipo}</span>
+    <span class="ficha__anio">{anio}</span>
+  </span>
+</a>
+
+<style>
+  .ficha {
+    position: relative; display: block; aspect-ratio: 1; overflow: hidden;
+    border-radius: var(--radius); background: #0c0f0c; color: #F1F2F0; text-decoration: none;
+  }
+  .ficha img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t) var(--ease); }
+  .ficha::after { content: ''; position: absolute; inset: 0; background: rgba(10,11,14,.28); }
+  .ficha__nombre {
+    position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 1.5rem;
+    text-align: center; transition: opacity var(--t);
+  }
+  .ficha__nombre span {
+    font: 700 clamp(1.75rem, 3vw, 2.5rem)/.95 var(--font-titulo); text-transform: uppercase;
+    display: inline-block; transform: scaleX(.79);
+  }
+  .ficha__pie {
+    position: absolute; inset: auto 0 0 0; z-index: 1; padding: 1.25rem 1.5rem;
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  }
+  .ficha__tipo {
+    border: 1px solid rgba(255,255,255,.5); border-radius: 30px; padding: .15rem .65rem;
+    font: 700 .75rem/1.4 var(--font-ui); font-stretch: 75%; text-transform: uppercase; letter-spacing: .08em;
+  }
+  .ficha__anio { font: 700 .875rem/1 var(--font-mono); }
+  .ficha:hover img, .ficha:focus-visible img { transform: scale(1.2); }
+  .ficha:hover .ficha__nombre, .ficha:focus-visible .ficha__nombre { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .ficha:hover img { transform: none; } }
+</style>
