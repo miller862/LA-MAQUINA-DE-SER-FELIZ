@@ -5,7 +5,7 @@ import { transformerCodigo } from './src/lib/shiki.mjs';
 
 export default defineConfig({
   site: 'https://manuelmiller.com.ar',
-  integrations: [mdx(), sitemap({ filter: page => !page.includes('/muestra') })],
+  integrations: [mdx(), sitemap({ filter: page => !page.includes('/muestra') && !page.includes('/404') })],
   i18n: {
     defaultLocale: 'es',
     locales: ['es', 'en'],

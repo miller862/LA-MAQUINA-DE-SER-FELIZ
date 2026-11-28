@@ -1,0 +1,17 @@
+---
+import { t, localizedPath, type Lang } from '../../i18n';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+---
+
+<section class="contenedor no-encontrada">
+  <p class="eyebrow">404</p>
+  <h1 class="titular titular--seccion"><span class="tinos-79">{t(lang, 'notfound.title')}</span></h1>
+  <p class="lead">{t(lang, 'notfound.text')}</p>
+  <p><a class="boton" href={localizedPath(lang, '/')}><span data-shuffle>{t(lang, 'notfound.back')}</span></a></p>
+</section>
+
+<style>
+  .no-encontrada { padding-block: clamp(4rem, 10vw, 8rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; justify-items: start; }
+</style>

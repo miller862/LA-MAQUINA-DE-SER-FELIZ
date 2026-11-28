@@ -11,7 +11,7 @@ const { geojson, etiqueta, alto = '480px' } = Astro.props;
 
 <style>
   .mapa { height: var(--alto); border-radius: var(--radius); overflow: hidden; background: var(--paper-2); margin-block: 1.75rem; z-index: 0; }
-  html:not(.js) .mapa { display: none; }
+  :global(html:not(.js)) .mapa { display: none; }
   /* tiles de OSM llevados a la paleta del sitio: grises en claro, invertidos en oscuro */
   .mapa :global(.leaflet-tile-pane) { filter: grayscale(1) contrast(.9) brightness(1.02); }
   :global(:root[data-theme="dark"]) .mapa :global(.leaflet-tile-pane) { filter: grayscale(1) invert(1) contrast(.85) brightness(.85); }

@@ -24,7 +24,7 @@ const datos = [
 ] as const;
 ---
 
-<Base lang={lang} title={tituloPlano(d.title)} description={d.summary} ogType="article" ogImage={ogImage} otraVersion={alterna} layout="libre">
+<Base lang={lang} title={tituloPlano(d.title)} description={d.summary} ogType="article" ogImage={ogImage} otraVersion={alterna}>
   <article class="proyecto">
     <header class="contenedor proyecto__cabecera">
       <p class="eyebrow reveal">{d.date.slice(0, 4)} · {d.tipo}</p>

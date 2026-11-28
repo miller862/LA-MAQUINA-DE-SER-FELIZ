@@ -23,8 +23,6 @@ interface Props {
   /** Versión en el otro idioma. existe: false → el toggle va a otra página y no se emite su hreflang. */
   otraVersion?: { href: string; existe: boolean };
   home?: boolean;
-  /** 'contenido' encierra el main en la columna vieja; las páginas rediseñadas usan 'libre' */
-  layout?: 'libre' | 'contenido';
 }
 
 const path = Astro.url.pathname;
@@ -36,7 +34,6 @@ const {
   ogType = 'website',
   noindex = false,
   home = false,
-  layout = home ? 'libre' : 'contenido',
 } = Astro.props;
 const otro = getOppositeLocale(lang);
 const otraVersion = Astro.props.otraVersion ?? { href: localizedPath(otro, path), existe: true };
@@ -100,7 +97,7 @@ const ogImageUrl = new URL(ogImage, site);
     <div id="progreso" class="progreso" aria-hidden="true"></div>
     <a class="skip-link" href="#contenido">{lang === 'en' ? 'Skip to content' : 'Saltar al contenido'}</a>
     <Header lang={lang} currentPath={path} altPath={otraVersion.href} variant={home ? 'home' : 'internal'} />
-    <main id="contenido" class={`main main--${layout}`}>
+    <main id="contenido">
       <slot />
     </main>
     <Footer lang={lang} />
@@ -111,12 +108,3 @@ const ogImageUrl = new URL(ogImage, site);
   import '../scripts/motion';
   import '../scripts/copiar-codigo';
 </script>
-
-<style is:global>
-  .main--contenido {
-    min-height: calc(100vh - 140px);
-    padding: 0 var(--gutter);
-    max-width: var(--container);
-    margin: 0 auto;
-  }
-</style>

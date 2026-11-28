@@ -1,0 +1,105 @@
+---
+import { getCollection } from 'astro:content';
+import { isPublished } from '../../content/visibility';
+import { t, formatDate, localizedPath, type Lang } from '../../i18n';
+import { tagKey, tagLabel } from '../../theme';
+import { tituloPlano } from '../../lib/titulo';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const notas = (await getCollection('blog', e => e.data.lang === lang && isPublished(e)))
+  .sort((a, b) => b.data.date.localeCompare(a.data.date));
+const tags = [...new Map(notas.flatMap(n => n.data.tags).map(tag => [tagKey(tag), tagLabel(tag, lang)]))]
+  .sort((a, b) => a[1].localeCompare(b[1], lang));
+---
+
+<section class="contenedor blog">
+  <header class="blog__cabecera">
+    <h1 class="titular titular--seccion reveal"><span class="tinos-79">{t(lang, 'nav.blog')}</span></h1>
+    <p class="lead reveal" style="--d:.1s">{t(lang, 'home.intro')}</p>
+  </header>
+
+  {tags.length > 1 && (
+    <fieldset class="filtro" data-filtro>
+      <legend class="eyebrow">{t(lang, 'blog.filtrar')}</legend>
+      <div class="filtro__opciones">
+        {tags.map(([k, label]) => (
+          <label class="filtro__opcion">
+            <input class="visually-hidden" type="checkbox" value={k} />
+            <span class="etiqueta">{label}</span>
+          </label>
+        ))}
+      </div>
+      <p class="meta" role="status" data-estado data-plantilla={t(lang, 'blog.mostrando')} data-total={notas.length}></p>
+    </fieldset>
+  )}
+
+  <ul class="blog__grilla">
+    {notas.map(n => (
+      <li class="tarjeta" data-tags={n.data.tags.map(tagKey).join(' ')}>
+        <a class="tarjeta__enlace" href={localizedPath(lang, `/blog/${n.data.postId}/`)}>
+          {n.data.cover
+            ? <img class="tarjeta__imagen" src={n.data.cover} alt="" loading="lazy" decoding="async" />
+            : <span class="tarjeta__imagen tarjeta__imagen--texto" aria-hidden="true"><span>{tituloPlano(n.data.title)}</span></span>}
+          <span class="meta"><time datetime={n.data.date}>{formatDate(lang, n.data.date)}</time></span>
+          <span class="titulo-ficha">{tituloPlano(n.data.title)}</span>
+          <span class="texto">{n.data.description}</span>
+        </a>
+        <ul class="tarjeta__tags">{n.data.tags.map(tag => <li class="etiqueta">{tagLabel(tag, lang)}</li>)}</ul>
+      </li>
+    ))}
+  </ul>
+  <p class="texto blog__vacio" hidden data-vacio>{t(lang, 'home.noEntries')}</p>
+</section>
+
+<style>
+  .blog { padding-top: clamp(2.5rem, 6vw, 4.5rem); padding-bottom: var(--section); display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+  .blog__cabecera { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+
+  .filtro { border: 0; display: grid; gap: .75rem; }
+  :global(html:not(.js)) .filtro { display: none; }
+  .filtro__opciones { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .filtro__opcion { cursor: pointer; }
+  .filtro__opcion .etiqueta { min-height: 32px; display: inline-flex; align-items: center; transition: background var(--t), color var(--t), border-color var(--t); }
+  .filtro__opcion:hover .etiqueta { border-color: var(--ink); color: var(--ink); }
+  .filtro__opcion input:checked + .etiqueta { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .filtro__opcion input:focus-visible + .etiqueta { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  .blog__grilla { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem 24px; }
+  @media (min-width: 768px) { .blog__grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1100px) { .blog__grilla { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .tarjeta { display: grid; gap: .9rem; align-content: start; }
+  .tarjeta[hidden] { display: none; }
+  .tarjeta__enlace { display: grid; gap: .6rem; text-decoration: none; color: inherit; }
+  .tarjeta__imagen { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); background: var(--paper-2); transition: opacity var(--t); }
+  .tarjeta__imagen--texto { display: grid; align-content: end; padding: 1.5rem; }
+  .tarjeta__imagen--texto span { font: 700 2.25rem/.95 var(--font-titulo); text-transform: uppercase; color: var(--ink); display: block; width: 126.58%; transform: scaleX(.79); transform-origin: 0 0; }
+  .tarjeta__enlace:hover .tarjeta__imagen { opacity: .88; }
+  .tarjeta__enlace .titulo-ficha { font-size: 1.375rem; transition: color var(--t); }
+  .tarjeta__enlace:hover .titulo-ficha { color: var(--accent); }
+  .tarjeta__tags { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filtro]').forEach(filtro => {
+    const seccion = filtro.closest('section')!;
+    const tarjetas = [...seccion.querySelectorAll<HTMLElement>('.tarjeta')];
+    const estado = filtro.querySelector<HTMLElement>('[data-estado]')!;
+    const vacio = seccion.querySelector<HTMLElement>('[data-vacio]')!;
+    const inputs = [...filtro.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    filtro.addEventListener('change', () => {
+      const activos = inputs.filter(i => i.checked).map(i => i.value);
+      let visibles = 0;
+      for (const tarjeta of tarjetas) {
+        const tags = (tarjeta.dataset.tags ?? '').split(' ');
+        const ver = activos.length === 0 || activos.some(a => tags.includes(a));
+        tarjeta.hidden = !ver;
+        if (ver) visibles++;
+      }
+      vacio.hidden = visibles > 0;
+      estado.textContent = activos.length
+        ? (estado.dataset.plantilla ?? '').replace('{n}', String(visibles)).replace('{t}', estado.dataset.total ?? '')
+        : '';
+    });
+  });
+</script>

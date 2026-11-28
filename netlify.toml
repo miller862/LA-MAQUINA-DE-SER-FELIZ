@@ -40,3 +40,9 @@
   from = "/en/data-science/*"
   to = "/en/works/:splat"
   status = 301
+
+# 404 en inglés para lo que no existe bajo /en/
+[[redirects]]
+  from = "/en/*"
+  to = "/en/404/index.html"
+  status = 404
