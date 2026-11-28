@@ -1,6 +1,6 @@
 # Manuel Miller — Sitio personal
 
-Sitio estático construido con [Astro](https://astro.build/). Bilingüe (ES/EN), modo claro/oscuro, blog con dos áreas (Pensamiento + Ciencia de Datos) y un canal de Podcast.
+Sitio estático construido con [Astro](https://astro.build/). Bilingüe (ES/EN), modo claro/oscuro, blog con dos áreas (Pensamiento + Ciencia de Datos).
 
 ## Cómo correrlo
 
@@ -39,10 +39,9 @@ manuel-miller-site/
 │   │   ├── pensamiento/                    ← una carpeta por vertical
 │   │   │   ├── democracia-datos.es.md
 │   │   │   └── democracia-datos.en.md
-│   │   ├── ciencia-de-datos/
-│   │   │   ├── analisis-sentimiento.es.md
-│   │   │   └── analisis-sentimiento.en.md
-│   │   └── podcast/                        ← futuras entradas de podcast
+│   │   └── ciencia-de-datos/
+│   │       ├── analisis-sentimiento.es.md
+│   │       └── analisis-sentimiento.en.md
 │   │
 │   └── pages/              ← cada archivo .astro se convierte en una URL del sitio
 │       ├── index.astro                ← "/"            home en español (el "Blog")
@@ -52,15 +51,12 @@ manuel-miller-site/
 │       │   └── [slug].astro           ← "/pensamiento/<id>"     renderiza UNA entrada
 │       ├── ciencia-de-datos/
 │       │   └── [slug].astro           ← "/ciencia-de-datos/<id>" renderiza UNA entrada
-│       ├── podcast/
-│       │   └── index.astro            ← "/podcast"     página del podcast
 │       │
 │       └── en/                        ← versiones en inglés (mismo patrón)
 │           ├── index.astro            ← "/en"          home EN
 │           ├── about.astro            ← "/en/about"
 │           ├── thinking/[slug].astro  ← "/en/thinking/<id>"
-│           ├── data-science/[slug].astro
-│           └── podcast/index.astro
+│           └── data-science/[slug].astro
 ```
 
 ### ¿Por qué hay carpetas con el nombre del vertical en pages/?
@@ -79,10 +75,10 @@ Astro genera URLs a partir de la estructura de `pages/`. Como las URLs en inglé
 
 | Querés cambiar… | Archivo a editar |
 |---|---|
-| El texto del header (Blog / Podcast / Sobre mí) | `src/i18n.ts` (claves `nav.*`) |
+| El texto del header (Blog / Sobre mí) | `src/i18n.ts` (claves `nav.*`) |
 | Qué links aparecen en el header | `src/components/Header.astro` (array `navItems`) |
 | Los colores generales (claro/oscuro, primarios) | `src/theme.ts`, función `cssVariables()` |
-| El color de un vertical (Pensamiento / Datos / Podcast) | `src/theme.ts`, objeto `verticals` |
+| El color de un vertical (Pensamiento / Datos) | `src/theme.ts`, objeto `verticals` |
 | El color de un tag | `src/theme.ts`, objeto `tagPalette` |
 | Agregar una entrada al blog | Crear `.md` en `src/content/<vertical>/` (ver más abajo) |
 | Cómo se ve cada tarjeta de entrada | `src/components/PostCard.astro` |
@@ -96,7 +92,7 @@ Astro genera URLs a partir de la estructura de `pages/`. Como las URLs en inglé
 
 Cada entrada es un archivo Markdown en `src/content/<vertical>/<slug>.<idioma>.md`.
 
-1. Elegí el vertical: `pensamiento`, `ciencia-de-datos` o `podcast`.
+1. Elegí el vertical: `pensamiento` o `ciencia-de-datos`.
 2. Creá el archivo con la convención `<slug>.<idioma>.md`. Por ejemplo:
    - `src/content/pensamiento/mi-nueva-entrada.es.md`
    - `src/content/pensamiento/mi-nueva-entrada.en.md` (opcional, versión EN)
@@ -166,8 +162,6 @@ Mientras el blog sea chico, lo más simple es la opción 1. Cuando crezca podemo
 
 ## Roadmap pendiente
 
-- Página individual de podcast con embed de audio (Spotify / RSS).
 - RSS feed propio (`/feed.xml`).
 - Sitemap automático (`@astrojs/sitemap`).
-- Conexión a un gestor de podcasts (Spotify for Podcasters / Anchor).
 - Búsqueda en cliente (Fuse.js o Pagefind).

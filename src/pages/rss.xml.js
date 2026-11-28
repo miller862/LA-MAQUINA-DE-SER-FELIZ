@@ -14,7 +14,7 @@ export async function GET(context) {
 
   return rss({
     title: 'Manuel Miller — Blog',
-    description: 'Politólogo y Data Scientist. Pensamiento, ciencia de datos y el podcast La Máquina de Ser Feliz.',
+    description: 'Politólogo y Data Scientist. Pensamiento y ciencia de datos.',
     site: context.site,
     items: items.map(({ entry, base }) => ({
       title: entry.data.title,

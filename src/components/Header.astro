@@ -12,7 +12,6 @@ const otherPath = localizedPath(otherLang, currentPath);
 const home = lang === 'es' ? '/' : '/en';
 const navItems = [
   { href: home,                             label: t(lang, 'nav.blog'),    key: 'blog' },
-  { href: localizedPath(lang, '/podcast'),  label: t(lang, 'nav.podcast'), key: 'podcast' },
   { href: localizedPath(lang, '/sobre-mi'), label: t(lang, 'nav.sobre'),   key: 'about' },
 ];
 ---
@@ -82,7 +81,6 @@ const navItems = [
   .nav-link:hover { color: var(--color-text); background: var(--color-bg-hover); }
   .nav-link.is-active { color: var(--color-text); background: var(--color-bg-hover); }
   .nav-link.is-active::after { content: ''; position: absolute; left: 0.85rem; right: 0.85rem; bottom: 3px; height: 2px; border-radius: 2px; background: var(--color-primary); }
-  .nav-link--podcast.is-active::after { background: var(--color-podcast); }
   .nav-link--about.is-active::after   { background: var(--color-text-muted); }
   .nav-link--blog { font-family: var(--font-display); font-size: 1rem; font-weight: 600; color: var(--color-text); }
 

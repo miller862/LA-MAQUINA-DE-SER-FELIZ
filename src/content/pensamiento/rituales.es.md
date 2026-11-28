@@ -6,7 +6,6 @@ tags: ["filosofia", "opinion"]
 cover: "/img/retratos/retrato-han.jpg"
 lang: es
 postId: rituales
-podcastEpisodeUrl: "https://player.rss.com/la-maquina-de-ser-feliz/2905651?theme=dark&v=2"
 ---
 
 ## Sí, este blog comienza inspirado por Byung Chul-Han.

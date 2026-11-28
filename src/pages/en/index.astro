@@ -10,12 +10,10 @@ const lang = 'en';
 
 const pensamiento  = await getCollection('pensamiento',      e => e.data.lang === 'en' && isPublished(e));
 const datos        = await getCollection('ciencia-de-datos', e => e.data.lang === 'en' && isPublished(e));
-const podcast      = await getCollection('podcast',          e => e.data.lang === 'en' && isPublished(e));
 
 const allEntries = [
   ...pensamiento.map(e => ({ ...e, vertical: 'pensamiento'      as const })),
   ...datos.map(e       => ({ ...e, vertical: 'ciencia-de-datos' as const })),
-  ...podcast.map(e     => ({ ...e, vertical: 'podcast'          as const })),
 ].sort((a, b) => b.data.date.localeCompare(a.data.date));
 
 const allTags = [...new Set(allEntries.flatMap(e => e.data.tags))].sort();
@@ -23,7 +21,7 @@ const allTags = [...new Set(allEntries.flatMap(e => e.data.tags))].sort();
 const verticals = [
   { key: 'pensamiento', title: 'Thinking',     subtitle: 'Politics · Philosophy · Economy',
     desc: 'Some everyday reflections to keep from being indifferent to reality.',
-    count: pensamiento.length + podcast.length },
+    count: pensamiento.length },
   { key: 'data', title: 'Data Science', subtitle: 'Analysis · Models · Development',
     desc: 'A place to tell ideas through data and share my latest projects.',
     count: datos.length },
@@ -84,10 +82,9 @@ const verticals = [
         <PostCard
           title={entry.data.title} date={entry.data.date} description={entry.data.description}
           tags={entry.data.tags} cover={entry.data.cover}
-          href={`/en/${entry.vertical === 'pensamiento' ? 'thinking' : entry.vertical === 'ciencia-de-datos' ? 'data-science' : 'podcast'}/${entry.data.postId}`}
+          href={`/en/${entry.vertical === 'pensamiento' ? 'thinking' : 'data-science'}/${entry.data.postId}`}
           vertical={entry.vertical} lang={lang}
           index={i}
-          podcastEpisodeUrl={entry.data.podcastEpisodeUrl}
         />
       ))}
       <p class="no-entries hidden" id="no-entries">{t(lang, 'home.noEntries')}</p>
@@ -187,8 +184,7 @@ const verticals = [
     cards.forEach(card => {
       const v = card.dataset.vertical ?? '';
       const ks = (card.dataset.tagKeys ?? '').split(',');
-      const passVertical = !activeVertical || v === activeVertical
-        || (activeVertical === 'pensamiento' && v === 'podcast');
+      const passVertical = !activeVertical || v === activeVertical;
       const passTags = activeTagKeys.length === 0 || activeTagKeys.some(k => ks.includes(k));
       const show = passVertical && passTags;
       const wasHidden = card.classList.contains('is-hidden');
@@ -207,7 +203,7 @@ const verticals = [
 
     if (hintDef && hintAct) {
       const parts: string[] = [];
-      if (activeVertical) parts.push(activeVertical === 'pensamiento' ? 'Thinking (incl. podcast)' : 'Data Science');
+      if (activeVertical) parts.push(activeVertical === 'pensamiento' ? 'Thinking' : 'Data Science');
       if (activeTagKeys.length) parts.push(`${activeTagKeys.length} tag(s)`);
       if (parts.length === 0) {
         hintDef.classList.remove('hidden'); hintAct.classList.add('hidden');

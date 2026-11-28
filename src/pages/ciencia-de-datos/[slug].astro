@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PodcastPlayer from '../../components/PodcastPlayer.astro';
 import { getCollection, render } from 'astro:content';
 import { isPublished } from '../../content/visibility';
 import { t, formatDate, readingTime } from '../../i18n';
@@ -31,12 +30,6 @@ const minutes = readingTime(entry.body);
       </ul>
     </header>
 
-    {entry.data.podcastEpisodeUrl !== undefined && (
-      <div class="post-player" id="player">
-        <PodcastPlayer episodeUrl={entry.data.podcastEpisodeUrl} compact={false} title={entry.data.title} />
-      </div>
-    )}
-
     <div class="post-content prose" data-vertical="data">
       <Content />
     </div>
@@ -52,5 +45,4 @@ const minutes = readingTime(entry.body);
   .post-desc { color: var(--color-text-secondary); font-size: 1.05rem; margin-bottom: 1rem; }
   .post-tags { list-style: none; display: flex; gap: 0.5rem; flex-wrap: wrap; }
   .post-tags li { font-size: 0.75rem; color: var(--color-text-muted); background: var(--color-bg-surface); padding: 0.2rem 0.6rem; border-radius: var(--radius-full); border: 1px solid var(--color-border); }
-  .post-player { margin-bottom: 2rem; }
 </style>

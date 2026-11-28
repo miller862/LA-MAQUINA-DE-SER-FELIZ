@@ -14,12 +14,6 @@ export const verticals = {
     bgTint: 'rgba(47, 126, 126, 0.10)',
     bgTintStrong: 'rgba(47, 126, 126, 0.18)',
   },
-  podcast: {
-    base: '#9A5B3B',     // terracota cálido apagado (ya no rosa vibrante)
-    soft: '#C99576',
-    bgTint: 'rgba(154, 91, 59, 0.10)',
-    bgTintStrong: 'rgba(154, 91, 59, 0.18)',
-  },
 };
 
 // ─── Paleta de tags ─────────────────────────────────────────────
@@ -142,11 +136,6 @@ export function cssVariables(): string {
       --color-data-soft: ${verticals.data.soft};
       --color-data-tint: ${verticals.data.bgTint};
       --color-data-tint-strong: ${verticals.data.bgTintStrong};
-
-      --color-podcast:      ${verticals.podcast.base};
-      --color-podcast-soft: ${verticals.podcast.soft};
-      --color-podcast-tint: ${verticals.podcast.bgTint};
-      --color-podcast-tint-strong: ${verticals.podcast.bgTintStrong};
     }
 
     /* ── LIGHT (default) ─────────────────────────────────────────── */

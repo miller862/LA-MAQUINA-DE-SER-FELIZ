@@ -1,5 +1,5 @@
 ---
-import { t, formatDate, type Lang } from '../i18n';
+import { formatDate, type Lang } from '../i18n';
 import { colorFor, tagKey, tagLabel } from '../theme';
 
 interface Props {
@@ -9,35 +9,30 @@ interface Props {
   tags:               string[];
   cover?:             string;
   href:               string;
-  vertical:           'pensamiento' | 'ciencia-de-datos' | 'podcast';
+  vertical:           'pensamiento' | 'ciencia-de-datos';
   lang:               Lang;
   index?:             number;
-  podcastEpisodeUrl?: string;
 }
 
-const { title, date, description, tags, cover, href, vertical, lang, index = 0, podcastEpisodeUrl } = Astro.props;
-// Muestra el acceso al episodio solo si hay URL real
-const showPodcastPanel = !!podcastEpisodeUrl;
+const { title, date, description, tags, cover, href, vertical, lang, index = 0 } = Astro.props;
 const verticalKey = vertical === 'ciencia-de-datos' ? 'data' : vertical;
 
 const verticalLabel: Record<string, string> = {
   'pensamiento':      lang === 'es' ? 'Pensamiento'      : 'Thinking',
   'ciencia-de-datos': lang === 'es' ? 'Ciencia de Datos' : 'Data Science',
-  'podcast':          lang === 'es' ? 'Podcast'          : 'Podcast',
 };
 
 // Fallback visual cuando no hay cover: gradiente por vertical
 const noCoverGradient = {
   pensamiento: 'linear-gradient(135deg, #6E78B5 0%, #4C5BAA 60%, #3D4A8C 100%)',
   data:        'linear-gradient(135deg, #5FA0A0 0%, #2F7E7E 60%, #246363 100%)',
-  podcast:     'linear-gradient(135deg, #C99576 0%, #B06B4A 60%, #8E5238 100%)',
 }[verticalKey];
 
 const canonicalTagKeys = tags.map(tagKey).join(',');
 ---
 
 <article
-  class={`post-card post-card--${verticalKey} fade-up${showPodcastPanel ? ' has-podcast' : ''}`}
+  class={`post-card post-card--${verticalKey} fade-up`}
   style={`--i: ${index};`}
   data-vertical={verticalKey}
   data-tag-keys={canonicalTagKeys}
@@ -49,7 +44,6 @@ const canonicalTagKeys = tags.map(tagKey).join(',');
         : <span class="card-cover__placeholder">
             {verticalKey === 'pensamiento' && '✦'}
             {verticalKey === 'data' && '◐'}
-            {verticalKey === 'podcast' && '◉'}
           </span>
       }
       <span class={`card-vertical-pill card-vertical-pill--${verticalKey}`}>
@@ -71,15 +65,6 @@ const canonicalTagKeys = tags.map(tagKey).join(',');
       </ul>
     </div>
   </a>
-
-  {showPodcastPanel && (
-    <a href={`${href}#player`} class="card-podcast-panel" aria-label={`${t(lang, 'card.listen')}: ${title}`}>
-      <span class="pod-btn" aria-hidden="true">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6,4 20,12 6,20"/></svg>
-      </span>
-      <span class="pod-btn__label">{t(lang, 'card.listen')}</span>
-    </a>
-  )}
 </article>
 
 <style>
@@ -101,21 +86,6 @@ const canonicalTagKeys = tags.map(tagKey).join(',');
   }
   .post-card--pensamiento:hover { border-color: var(--color-pensamiento); }
   .post-card--data:hover        { border-color: var(--color-data); }
-  .post-card--podcast:hover     { border-color: var(--color-podcast); }
-
-  /* Podcast: tinte cálido suave, indica naturaleza distinta */
-  .post-card--podcast {
-    background: linear-gradient(135deg, var(--color-bg-surface) 0%, var(--color-podcast-tint) 100%);
-  }
-  .post-card--podcast .card-body::before {
-    content: '🎙';
-    font-size: 0.9rem;
-    position: absolute;
-    top: 1.75rem;
-    right: 2rem;
-    opacity: 0.5;
-  }
-  .post-card--podcast .card-body { position: relative; }
 
   .card-link {
     display: grid;
@@ -194,7 +164,6 @@ const canonicalTagKeys = tags.map(tagKey).join(',');
   }
   .card-vertical-pill--pensamiento { color: var(--color-pensamiento); }
   .card-vertical-pill--data        { color: var(--color-data); }
-  .card-vertical-pill--podcast     { color: var(--color-podcast); }
 
   /* BODY */
   .card-body {
@@ -226,7 +195,6 @@ const canonicalTagKeys = tags.map(tagKey).join(',');
   }
   .post-card--pensamiento:hover .card-title { color: var(--color-pensamiento); }
   .post-card--data:hover .card-title        { color: var(--color-data); }
-  .post-card--podcast:hover .card-title     { color: var(--color-podcast); }
 
   .card-desc {
     font-size: 0.95rem;
@@ -254,69 +222,4 @@ const canonicalTagKeys = tags.map(tagKey).join(',');
     transition: transform var(--transition-fast);
   }
   .tag-chip:hover { transform: translateY(-1px); }
-
-  /* ── Acceso al episodio: botón sobrio, ancla al player del post ── */
-  .card-podcast-panel {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    padding: 0.9rem 1.25rem;
-    border-top: 1px solid var(--color-border);
-    color: var(--color-podcast);
-    text-decoration: none;
-    transition: background var(--transition-fast);
-  }
-  .card-podcast-panel:hover { background: var(--color-podcast-tint); color: var(--color-podcast); }
-
-  .pod-btn {
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    border: 1.5px solid currentColor;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    transition: background var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
-  }
-  .pod-btn svg { margin-left: 2px; }
-  .card-podcast-panel:hover .pod-btn {
-    background: var(--color-podcast);
-    color: #fff;
-    transform: scale(1.06);
-  }
-  .pod-btn__label {
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  /* Desktop: columna angosta a la derecha, separada por un borde sutil */
-  @media (min-width: 860px) {
-    .post-card.has-podcast {
-      display: grid;
-      grid-template-columns: 1fr 112px;
-      grid-template-rows: 1fr;
-    }
-    .post-card.has-podcast > a.card-link {
-      grid-column: 1;
-      grid-row: 1;
-    }
-    .post-card.has-podcast .card-podcast-panel {
-      grid-column: 2;
-      grid-row: 1;
-      flex-direction: column;
-      gap: 0.7rem;
-      border-top: none;
-      border-left: 1px solid var(--color-border);
-      padding: 1.25rem 0.9rem;
-    }
-    .post-card.has-podcast .pod-btn__label {
-      text-align: center;
-      line-height: 1.5;
-    }
-  }
 </style>

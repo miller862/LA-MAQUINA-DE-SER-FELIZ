@@ -8,13 +8,11 @@ const postSchema = z.object({
   tags:        z.array(z.string()),
   cover:       z.string().optional(),
   lang:        z.enum(['es', 'en']),
-  postId:            z.string(),
-  draft:             z.boolean().default(false),
-  podcastEpisodeUrl: z.string().optional(),
+  postId:      z.string(),
+  draft:       z.boolean().default(false),
 });
 
 export const collections = {
   'pensamiento':      defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/pensamiento' }),      schema: postSchema }),
   'ciencia-de-datos': defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/ciencia-de-datos' }), schema: postSchema }),
-  'podcast':          defineCollection({ loader: glob({ pattern: '**/*.md', base: './src/content/podcast' }),          schema: postSchema }),
 };

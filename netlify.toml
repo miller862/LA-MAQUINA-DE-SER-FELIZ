@@ -1,0 +1,21 @@
+# Solo redirects: el build se configura en la UI de Netlify.
+
+[[redirects]]
+  from = "/podcast"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/podcast/*"
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/en/podcast"
+  to = "/en/"
+  status = 301
+
+[[redirects]]
+  from = "/en/podcast/*"
+  to = "/en/"
+  status = 301
