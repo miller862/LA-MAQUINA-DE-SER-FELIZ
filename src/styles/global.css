@@ -205,9 +205,10 @@ a:hover { color: var(--ink); }
 }
 @keyframes girar { to { transform: rotate(1turn); } }
 
-/* Barra de progreso vertical: alto en px igual al porcentaje de scroll, sobre una pista de 100 px */
+/* Barra de progreso vertical sobre una pista de 100 px, centrada en el margen libre a la izquierda del contenido */
 .progreso {
-  position: fixed; left: 43px; top: calc(50% - 50px); z-index: 50;
+  position: fixed; top: calc(50% - 50px); z-index: 50;
+  left: calc(max(var(--gutter), (100vw - var(--container)) / 2 + var(--gutter)) / 2 - 1px);
   width: 2px; height: 0; background: var(--accent);
   opacity: 0; transition: opacity var(--t);
 }
