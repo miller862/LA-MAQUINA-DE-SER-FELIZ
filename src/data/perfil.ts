@@ -8,13 +8,44 @@ export const links = {
   github:   'https://github.com/miller862',
 };
 
-// CV, habilidades técnicas
-export const tecnologias = [
-  'Python', 'R', 'SQL', 'PostgreSQL', 'SciPy', 'statsmodels', 'GeoPandas', 'sf',
-  'BeautifulSoup', 'Selenium', 'ggplot2', 'Power BI', 'Looker Studio', 'Git',
-];
-
 type Texto = Record<Lang, string>;
+
+// CV, habilidades técnicas. Logos en public/img/herramientas: los .svg de un color van como máscara;
+// los stickers de R (sticker: true) se muestran tal cual. Oficiales salvo beautifulsoup (cucharón),
+// sql (cilindro) y powerbi (tres barras genéricas: Microsoft no permite usar su ícono acá), dibujados a mano.
+// color = el de la marca, solo en hover; sin marca, el rojo del sitio.
+type Herramienta = { nombre: string; logo?: string; sticker?: true; color?: string; desc?: Texto };
+export const herramientas: { grupo: Texto; items: Herramienta[] }[] = [
+  { grupo: { es: 'Python', en: 'Python' }, items: [
+    { nombre: 'Python', logo: 'python.svg', color: '#3776AB' },
+    // el azul de pandas (#150458) no se ve en tema oscuro: va el magenta de su misma paleta
+    { nombre: 'pandas', logo: 'pandas.svg', color: '#E70488', desc: { es: 'Manejo de datos', en: 'Data wrangling' } },
+    { nombre: 'SciPy', logo: 'scipy.svg', color: '#8CAAE6', desc: { es: 'Cálculo científico', en: 'Scientific computing' } },
+    { nombre: 'scikit-learn', logo: 'scikitlearn.svg', color: '#F7931E', desc: { es: 'Machine learning', en: 'Machine learning' } },
+    { nombre: 'statsmodels', logo: 'statsmodels.svg', color: '#3F51B5', desc: { es: 'Modelos estadísticos', en: 'Statistical models' } },
+    { nombre: 'GeoPandas', logo: 'geopandas.svg', color: '#139C5A', desc: { es: 'Datos geográficos', en: 'Geospatial data' } },
+    { nombre: 'BeautifulSoup', logo: 'beautifulsoup.svg', color: 'var(--accent)', desc: { es: 'Scraping de HTML', en: 'HTML scraping' } },
+    { nombre: 'Selenium', logo: 'selenium.svg', color: '#43B02A', desc: { es: 'Scraping de sitios dinámicos', en: 'Scraping dynamic sites' } },
+  ] },
+  { grupo: { es: 'R', en: 'R' }, items: [
+    { nombre: 'R', logo: 'r.svg', color: '#276DC3' },
+    { nombre: 'ggplot2', logo: 'ggplot2.svg', sticker: true, desc: { es: 'Gráficos', en: 'Charts' } },
+    { nombre: 'sf', logo: 'sf.png', sticker: true, desc: { es: 'Datos geográficos', en: 'Geospatial data' } },
+  ] },
+  { grupo: { es: 'Bases de datos', en: 'Databases' }, items: [
+    { nombre: 'SQL', logo: 'sql.svg', color: 'var(--accent)' },
+    { nombre: 'PostgreSQL', logo: 'postgresql.svg', color: '#4169E1', desc: { es: 'Base relacional', en: 'Relational database' } },
+  ] },
+  { grupo: { es: 'Tableros y flujo', en: 'Dashboards and workflow' }, items: [
+    { nombre: 'Power BI', logo: 'powerbi.svg', color: '#F2C811', desc: { es: 'Tableros', en: 'Dashboards' } },
+    { nombre: 'Looker Studio', logo: 'looker.svg', color: '#4285F4', desc: { es: 'Tableros', en: 'Dashboards' } },
+    { nombre: 'Git', logo: 'git.svg', color: '#F03C2E', desc: { es: 'Control de versiones', en: 'Version control' } },
+  ] },
+];
+export const creditosLogos: Texto = {
+  es: 'Los logos son marcas de sus dueños. Logo de Git: Jason Long, CC BY 3.0. Logo de R: The R Foundation, CC BY-SA 4.0.',
+  en: 'Logos are trademarks of their owners. Git logo: Jason Long, CC BY 3.0. R logo: The R Foundation, CC BY-SA 4.0.',
+};
 type Item = { titulo: Texto; texto: Texto };
 
 export const hero = {
@@ -25,82 +56,70 @@ export const hero = {
     en: ['I turn ', 'data into decisions', ' for brands and public policy'],
   },
   bajada: {
-    es: 'Trabajo con Python, R y SQL aplicados a investigación cuantitativa, modelado estadístico y geoanálisis.',
-    en: 'I work with Python, R and SQL applied to quantitative research, statistical modeling and geospatial analysis.',
+    es: 'Una mirada analítica producto del mix entre ciencias sociales y métodos cuantitativos.',
+    en: 'An analytical eye born from the mix of social sciences and quantitative methods.',
   },
   retrato: { src: '/img/manuel-640.jpg', srcset: '/img/manuel-640.jpg 640w, /img/manuel-1000.jpg 1000w', alt: { es: 'Foto de Manuel Miller', en: 'Photo of Manuel Miller' } },
 };
 
-// Sobre mí del sitio anterior, textual (con tildes corregidas)
-export const manifiesto = {
-  titular: {
-    es: ['Creo en el aprovechamiento de los datos para el diseño de ', 'políticas públicas', ' que beneficien a la ciudadanía.'],
-    en: ['I believe in putting data to work for the design of ', 'public policy', ' that benefits citizens.'],
-  },
-  parrafos: {
-    es: [
-      'Soy un científico de datos en la práctica, con título de politólogo en lo formal.',
-      'Me desempeño en el sector privado como analista en estrategia para marcas y enseño un poco de programación y estadística en la carrera de Ciencia Política de la Facultad de Ciencias Sociales (UBA).',
-    ],
-    en: [
-      'I am a data scientist in practice and a political scientist by training.',
-      'I work in the private sector as a strategy analyst for brands, and I teach a bit of programming and statistics in the Political Science program at the School of Social Sciences (UBA).',
-    ],
-  },
-};
-
+// Textos del autor (2026-12-13), con la ortografía corregida.
 export const sobreMi: Record<Lang, string[]> = {
   es: [
-    'Argentino y entrerriano en ese orden.',
-    'Soy un científico de datos en la práctica, con título de politólogo en lo formal. Creo en el aprovechamiento de los datos para el diseño de políticas públicas que beneficien a la ciudadanía.',
-    'Me desempeño en el sector privado como analista en estrategia para marcas y enseño un poco de programación y estadística en la carrera de Ciencia Política de la Facultad de Ciencias Sociales (UBA).',
-    'Diseñé este sitio para compartir las ideas que reflexiono a diario y me gustaría compartir con todos ustedes.',
+    'Soy científico de datos freelance desempeñando proyectos en el sector privado y público. Creo en el aprovechamiento de los datos para el diseño de políticas públicas e iniciativas privadas que beneficien a la ciudadanía.',
+    'Enseño Python y estadística en la carrera de Ciencia Política de la Facultad de Ciencias Sociales (UBA).',
+    'Diseñé este sitio para compartir proyectos e ideas que reflexiono a diario y me gustaría compartir con todos ustedes.',
   ],
   en: [
-    'Argentine and Entrerriano, in that order.',
-    'I am a data scientist in practice and a political scientist by training. I believe in putting data to work for the design of public policy that benefits citizens.',
-    'I work in the private sector as a strategy analyst for brands, and I teach a bit of programming and statistics in the Political Science program at the School of Social Sciences (UBA).',
-    'I built this site to share the ideas I turn over each day, and that I would like to share with all of you.',
+    'I am a freelance data scientist working on projects in the private and public sectors. I believe in putting data to work for the design of public policies and private initiatives that benefit citizens.',
+    'I teach Python and statistics in the Political Science program at the School of Social Sciences (UBA).',
+    'I built this site to share the projects and ideas I turn over each day, and that I would like to share with all of you.',
   ],
 };
 
-// revisar: títulos cortos míos; cada texto es una viñeta del CV
-export const analisis: Item[] = [
+export const manifiesto = {
+  titular: {
+    es: ['Me desempeño en el ámbito público y privado aplicando conocimientos de ', 'machine learning y estadística', ' para obtener el mayor provecho de los datos con una mirada analítica y estratégica.'],
+    en: ['I work across the public and private sectors, applying ', 'machine learning and statistics', ' to get the most out of data with an analytical and strategic eye.'],
+  },
+};
+
+// Habilidades de la home: textos elegidos por el autor (2026-12-13); describen cómo trabaja cada área, sin resultados.
+export const habilidades: Item[] = [
   {
-    titulo: { es: 'Opinión pública e investigación de mercado', en: 'Public opinion & market research' },
-    texto:  { es: 'Diseño cuestionarios cuantitativos y cualitativos de opinión pública e investigación de mercado.',
-              en: 'Design quantitative and qualitative questionnaires for public opinion and market research.' },
+    titulo: { es: 'Opinión pública', en: 'Public opinion' },
+    texto:  { es: 'Mido qué piensa la ciudadanía y por qué: diseño encuestas, combino métodos cuantitativos y cualitativos y traduzco los resultados en recomendaciones.',
+              en: 'I measure what citizens think and why: I design surveys, combine quantitative and qualitative methods and turn the results into recommendations.' },
   },
   {
-    titulo: { es: 'Análisis de encuestas', en: 'Survey analysis' },
-    texto:  { es: 'Combino análisis cuantitativo y cualitativo de datos de encuestas para comprender a los clientes, anticipar tendencias de mercado y entregar recomendaciones accionables.',
-              en: 'Combine quantitative and qualitative analysis of survey data to understand customers, anticipate market trends and deliver actionable recommendations.' },
+    titulo: { es: 'Investigación de mercado', en: 'Market research' },
+    texto:  { es: 'Combino encuestas, datos de negocio y fuentes digitales para comprender a los consumidores, anticipar tendencias y orientar la estrategia de marca.',
+              en: 'I combine surveys, business data and digital sources to understand consumers, anticipate trends and guide brand strategy.' },
   },
   {
     titulo: { es: 'Geoanálisis', en: 'Geospatial analysis' },
-    texto:  { es: 'Aplico técnicas de geolocalización para identificar clientes potenciales y optimizar la segmentación de mercado.',
-              en: 'Leverage geolocation techniques to identify potential customers and optimize market segmentation.' },
+    texto:  { es: 'Cruzo datos territoriales y de negocio para identificar oportunidades, segmentar mercados, evaluar el potencial de expansión y decidir dónde y cómo actuar.',
+              en: 'I combine territorial and business data to spot opportunities, segment markets, assess expansion potential and decide where and how to act.' },
   },
   {
     titulo: { es: 'Social listening', en: 'Social listening' },
-    texto:  { es: 'Construí la recolección automatizada de contenido de redes sociales y clasifiqué perfiles y contenidos para identificar narrativas y tendencias.',
-              en: 'Built the automated pipeline for collecting social media content and classified profiles and content to identify narratives and trends.' },
+    texto:  { es: 'Construyo sistemas que recolectan y clasifican conversación digital, de redes a reseñas de comercios, para detectar narrativas, tendencias y oportunidades.',
+              en: 'I build systems that collect and classify online conversation, from social media to store reviews, to detect narratives, trends and opportunities.' },
   },
   {
-    titulo: { es: 'NLP sobre texto', en: 'NLP on text' },
-    texto:  { es: 'Apliqué procesamiento de lenguaje natural (NLP) en Python para procesar y analizar grandes volúmenes de cobertura mediática.',
-              en: 'Applied natural language processing (NLP) in Python to process and analyze large volumes of media coverage.' },
+    titulo: { es: 'Procesamiento de lenguaje natural (PLN)', en: 'Natural language processing (NLP)' },
+    texto:  { es: 'Convierto texto no estructurado en datos: clasifico, agrupo y mido el tono de grandes volúmenes de contenido con PLN y modelos de lenguaje.',
+              en: 'I turn unstructured text into data: I classify, cluster and measure the tone of large volumes of content with NLP and language models.' },
   },
   {
-    titulo: { es: 'Review listening', en: 'Review listening' },
-    texto:  { es: 'Creé una herramienta que extrae reseñas de comercios de retail y analiza su correlación con datos de negocio.',
-              en: 'Built a tool that extracts reviews from retail stores and analyzes their correlation with business data.' },
+    titulo: { es: 'Estrategia en campañas políticas', en: 'Political campaign strategy' },
+    texto:  { es: 'Elaboro y ejecuto encuestas electorales y análisis sociodemográficos y geolocalizados de ciudades para orientar la estrategia de campaña y sus piezas de comunicación.',
+              en: 'I design and run electoral polls and sociodemographic, geolocated analyses of cities to guide campaign strategy and its communication materials.' },
   },
 ];
 
 // revisar: categorías del CV. Cantidad par, o se rompe la alternancia sólido/contorno del marquee.
 export const marquee: Record<Lang, string[]> = {
-  es: ['Opinión pública', 'Encuestas', 'Geoanálisis', 'Social listening', 'NLP', 'Web scraping', 'Modelado estadístico', 'Visualización'],
+  es: ['Opinión pública', 'Encuestas', 'Geoanálisis', 'Social listening', 'PLN', 'Web scraping', 'Modelado estadístico', 'Visualización'],
   en: ['Public opinion', 'Surveys', 'Geospatial', 'Social listening', 'NLP', 'Web scraping', 'Statistical modeling', 'Visualization'],
 };
 
@@ -196,38 +215,6 @@ export const experiencia: Etapa[] = [
       ],
     },
   },
-  {
-    rol: { es: 'Inspector Migratorio', en: 'Immigration Inspector' },
-    lugar: { es: 'Dirección Nacional de Migraciones', en: 'Dirección Nacional de Migraciones' },
-    fechas: { es: 'Mar 2022 – Abr 2023', en: 'Mar 2022 – Apr 2023' },
-    puntos: {
-      es: [
-        'Verifiqué la aptitud migratoria y la documentación de personas que ingresaban y egresaban del territorio nacional, conforme a la Ley 25.871.',
-        'Utilicé inglés y portugués a diario con pasajeros, funcionarios y diplomáticos para resolver conflictos en el momento.',
-      ],
-      en: [
-        'Verified immigration eligibility and documentation for travelers entering and leaving Argentina under national immigration law (Law 25.871).',
-        'Used English and Portuguese daily with travelers, government officials and diplomats to resolve issues on the spot.',
-      ],
-    },
-  },
-  {
-    rol: { es: 'Analista de Seguimiento de Proyectos', en: 'Project Monitoring Analyst' },
-    lugar: { es: 'Secretaría de Turismo – Federación (Entre Ríos)', en: 'Secretaría de Turismo – Federación, Entre Ríos' },
-    fechas: { es: 'Feb 2020 – Dic 2021', en: 'Feb 2020 – Dec 2021' },
-    puntos: {
-      es: [
-        'Hice seguimiento y ejecución de proyectos y controlé cuentas y gastos en eventos de magnitud como la “Fiesta Nacional del Lago”.',
-        'Organicé reuniones y diagramé la agenda política.',
-        'Diseñé políticas públicas con participación ciudadana.',
-      ],
-      en: [
-        'Monitored and executed projects; managed accounts and expenses for large-scale events such as the “Fiesta Nacional del Lago” (National Lake Festival).',
-        'Organized meetings and scheduled political agendas.',
-        'Designed public policies with citizen participation.',
-      ],
-    },
-  },
 ];
 
 export const docencia: Etapa[] = [
@@ -281,11 +268,10 @@ export const formacion: Estudio[] = [
 ];
 
 export const idiomas: Record<Lang, string[]> = {
-  es: ['Español: nativo', 'Inglés: C1 – Advanced (FCE Cambridge, Grade A)', 'Portugués: comunicación oral básica para resolución de problemas'],
-  en: ['Spanish: native', 'English: C1 – Advanced (Cambridge FCE, Grade A)', 'Portuguese: basic oral communication for problem solving'],
+  es: ['Español: nativo', 'Inglés: C1 – Advanced (FCE Cambridge, Grade A)'],
+  en: ['Spanish: native', 'English: C1 – Advanced (Cambridge FCE, Grade A)'],
 };
 
-export const proyectosTitular: Texto = { es: '{{titular de la sección de proyectos}}', en: '{{works section headline}}' };
 
 // Repo del sitio en GitHub (si se renombra, GitHub redirige los links viejos)
 export const repoSitio = { usuario: 'miller862', nombre: 'LA-MAQUINA-DE-SER-FELIZ', rama: 'main' };

@@ -1,7 +1,8 @@
 ---
 import { t, type Lang } from '../i18n';
-import { links } from '../data/perfil';
+import { links, creditosLogos } from '../data/perfil';
 import Ladrillos from './Ladrillos.astro';
+import MailRevelable from './MailRevelable.astro';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -14,9 +15,10 @@ const year = new Date().getFullYear();
       <ul aria-label={t(lang, 'redes.label')}>
         <li><a class="enlace" href={links.linkedin} rel="me noopener" data-shuffle>LinkedIn</a></li>
         <li><a class="enlace" href={links.github} rel="me noopener" data-shuffle>GitHub</a></li>
-        <li><a class="enlace" href={`mailto:${links.email}`} data-shuffle>Email</a></li>
+        <li><MailRevelable lang={lang} id="pie-mail" /></li>
       </ul>
       <p class="meta">© {year} Manuel Miller. {t(lang, 'footer.rights')}</p>
+      <p class="meta">{creditosLogos[lang]}</p>
     </div>
   </div>
   <Ladrillos />

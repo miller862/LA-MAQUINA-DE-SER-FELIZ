@@ -36,12 +36,16 @@ const items: { key: UIKey; href: string }[] = [
 
   <div class={`cabecera__barra${variant === 'home' ? ' reveal' : ''}`} data-dir="down" style="--d:.15s">
     <button class="cabecera__menu-boton" type="button" aria-expanded="false" aria-controls="menu-principal">
-      {t(lang, 'nav.menu')}
+      <span class="cabecera__menu-texto">
+        <span class="cabecera__menu-abrir">{t(lang, 'nav.menu')}</span>
+        <span class="cabecera__menu-cerrar">{t(lang, 'nav.cerrar')}</span>
+      </span>
+      <span class="cabecera__menu-icono" aria-hidden="true"></span>
     </button>
-    <nav id="menu-principal" class="cabecera__menu" aria-label={t(lang, 'nav.label')}>
+    <nav id="menu-principal" class="cabecera__menu" aria-label={t(lang, 'nav.label')} data-lenis-prevent>
       <ul>
-        {items.map(i => (
-          <li>
+        {items.map((i, n) => (
+          <li style={`--i:${n}`}>
             <a class:list={['enlace', { 'es-activo': i.activo }]} href={i.href} aria-current={i.activo ? 'page' : undefined} data-shuffle>
               {t(lang, i.key)}
             </a>
@@ -59,6 +63,7 @@ const items: { key: UIKey; href: string }[] = [
       </a>
     </div>
   </div>
+  <div class="cabecera__velo" aria-hidden="true"></div>
 </header>
 
 <style>
@@ -70,10 +75,13 @@ const items: { key: UIKey; href: string }[] = [
     padding-inline: 1.5vw;
   }
   .cabecera--home .cabecera__barra { padding-block: .25rem 0; }
+  /* fija arriba al leer; el padding reemplaza al max-width para que el fondo cubra todo el ancho
+     y la línea de abajo siga midiendo lo que el contenedor */
   .cabecera--internal {
+    position: sticky; top: 0;
     display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
-    max-width: var(--container); margin-inline: auto; padding: 1rem var(--gutter);
-    border-bottom: 1px solid var(--line);
+    padding: 1rem max(var(--gutter), (100% - var(--container)) / 2 + var(--gutter));
+    background: linear-gradient(var(--line), var(--line)) 50% 100% / min(100%, var(--container)) 1px no-repeat, var(--paper);
   }
   .cabecera--internal .cabecera__barra { padding: 0; }
 
@@ -99,37 +107,97 @@ const items: { key: UIKey; href: string }[] = [
   :global(:root[data-theme="dark"]) .icono-sol { display: block; }
   :global(:root[data-theme="dark"]) .icono-luna { display: none; }
 
-  .cabecera__menu-boton { display: none; }
+  .cabecera__menu-boton, .cabecera__velo { display: none; }
 
   @media (max-width: 767px) {
-    .cabecera--internal { flex-wrap: wrap; }
     .cabecera__barra { flex-wrap: wrap; }
     .cabecera--internal .cabecera__barra { flex: 1; justify-content: flex-end; }
+    .cabecera__menu ul { flex-direction: column; gap: .25rem; }
+    .cabecera__menu :global(.enlace) { display: inline-flex; align-items: center; min-height: 44px; }
+
+    /* con JS el menú sale del flujo: marca, controles y botón en un solo renglón */
+    .cabecera--internal { gap: .75rem; }
+    :global(.js) .cabecera__barra { flex-wrap: nowrap; gap: .5rem; }
+    :global(.js) .cabecera__controles { order: 1; }
     :global(.js) .cabecera__menu-boton {
-      display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem;
+      order: 2; display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 .9rem;
       border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink);
       font: 800 .8125rem/1 var(--font-ui); font-stretch: 75%; text-transform: uppercase; letter-spacing: .08em; cursor: pointer;
     }
-    :global(.js) .cabecera--home .cabecera__menu-boton { order: 0; }
-    :global(.js) .cabecera__menu { display: none; order: 3; flex-basis: 100%; }
-    :global(.js) .cabecera__menu.abierto { display: block; padding-block: .75rem 1rem; }
-    .cabecera__menu ul { flex-direction: column; gap: .25rem; }
-    .cabecera__menu :global(.enlace) { display: inline-flex; align-items: center; min-height: 44px; }
+    /* los dos rótulos ocupan la misma celda: el botón no cambia de ancho al abrir */
+    .cabecera__menu-texto { display: grid; }
+    .cabecera__menu-texto > span { grid-area: 1 / 1; }
+    .cabecera__menu-cerrar, [aria-expanded="true"] .cabecera__menu-abrir { visibility: hidden; }
+    [aria-expanded="true"] .cabecera__menu-cerrar { visibility: visible; }
+    .cabecera__menu-icono { position: relative; width: 16px; height: 8px; }
+    .cabecera__menu-icono::before, .cabecera__menu-icono::after {
+      content: ''; position: absolute; left: 0; width: 100%; height: 2px; background: currentColor;
+      transition: top var(--t) var(--ease), transform var(--t) var(--ease);
+    }
+    .cabecera__menu-icono::before { top: 0; }
+    .cabecera__menu-icono::after { top: 6px; }
+    [aria-expanded="true"] .cabecera__menu-icono::before { top: 3px; transform: rotate(45deg); }
+    [aria-expanded="true"] .cabecera__menu-icono::after { top: 3px; transform: rotate(-45deg); }
+
+    /* desplegable bajo la cabecera (--menu-top lo pone el script) y velo difuminado debajo;
+       los z-index negativos los dejan por debajo de la marca, el botón y los controles */
+    :global(.js) .cabecera__menu {
+      position: fixed; inset: var(--menu-top, 0px) 0 auto; z-index: -1;
+      max-height: calc(100dvh - var(--menu-top, 0px)); overflow-y: auto; overscroll-behavior: contain;
+      padding: .25rem var(--gutter) 1.25rem;
+      background: var(--paper); border-bottom: 1px solid var(--line);
+      clip-path: inset(0 0 100% 0); visibility: hidden;
+      transition: clip-path .45s var(--ease), visibility 0s .45s;
+    }
+    :global(html.menu-abierto) .cabecera__menu { clip-path: inset(0); visibility: visible; transition: clip-path .45s var(--ease); }
+    :global(.js) .cabecera__velo {
+      display: block; position: fixed; inset: var(--menu-top, 0px) 0 0; z-index: -2;
+      background: color-mix(in srgb, var(--paper) 30%, transparent);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      opacity: 0; visibility: hidden;
+      transition: opacity .35s var(--ease), visibility 0s .35s;
+    }
+    :global(html.menu-abierto) .cabecera__velo { opacity: 1; visibility: visible; transition: opacity .35s var(--ease); }
+    :global(.js) .cabecera__menu ul { gap: 0; counter-reset: item; }
+    :global(.js) .cabecera__menu li {
+      display: flex; align-items: center; gap: 1rem; border-top: 1px solid var(--line);
+      counter-increment: item; opacity: 0; translate: 0 1rem;
+      transition: opacity .5s var(--ease), translate .5s var(--ease);
+    }
+    :global(.js) .cabecera__menu li::before {
+      content: counter(item, upper-roman); min-width: 1.6rem; font: .75rem/1 var(--font-mono); color: var(--ink-muted);
+    }
+    :global(.js) .cabecera__menu li:first-child { border-top: 0; }
+    :global(html.menu-abierto) .cabecera__menu li { opacity: 1; translate: 0; transition-delay: calc(.08s + var(--i) * .05s); }
+    :global(.js) .cabecera__menu :global(.enlace) {
+      display: block; flex: 1; padding-block: .5rem; min-height: 0;
+      font: 700 clamp(2rem, 9vw, 2.75rem)/1 var(--font-titulo); letter-spacing: -.005em;
+      transform: scaleX(.79); transform-origin: 0 50%;
+    }
+    :global(.js) .cabecera__menu :global(.enlace)::after { display: none; }
+    :global(.js) .cabecera__menu :global(.enlace.es-activo) { color: var(--accent); }
   }
+  :global(html.menu-abierto) { overflow: hidden; }
 </style>
 
 <script>
+  const cabecera = document.querySelector<HTMLElement>('.cabecera');
   const boton = document.querySelector<HTMLButtonElement>('.cabecera__menu-boton');
-  const menu = document.getElementById('menu-principal');
-  const cerrar = () => { boton?.setAttribute('aria-expanded', 'false'); menu?.classList.remove('abierto'); };
-  boton?.addEventListener('click', () => {
-    const abierto = boton.getAttribute('aria-expanded') === 'true';
-    boton.setAttribute('aria-expanded', String(!abierto));
-    menu?.classList.toggle('abierto', !abierto);
-  });
+  const alternar = (abierto: boolean) => {
+    // el desplegable arranca donde termina la cabecera, que en la home no está arriba de todo
+    if (abierto && cabecera) cabecera.style.setProperty('--menu-top', `${Math.max(0, cabecera.getBoundingClientRect().bottom)}px`);
+    boton?.setAttribute('aria-expanded', String(abierto));
+    document.documentElement.classList.toggle('menu-abierto', abierto);
+    document.querySelectorAll<HTMLElement>('main, footer').forEach(el => { el.inert = abierto; });
+  };
+  boton?.addEventListener('click', () => alternar(boton.getAttribute('aria-expanded') !== 'true'));
+  document.querySelector('.cabecera__velo')?.addEventListener('click', () => alternar(false));
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && boton?.getAttribute('aria-expanded') === 'true') { cerrar(); boton.focus(); }
+    if (e.key === 'Escape' && boton?.getAttribute('aria-expanded') === 'true') { alternar(false); boton.focus(); }
   });
+  matchMedia('(min-width: 768px)').addEventListener('change', () => alternar(false));
+  // al volver con "atrás" el navegador restaura la página tal cual quedó, con el menú abierto
+  addEventListener('pageshow', e => { if (e.persisted) alternar(false); });
 
   document.getElementById('cambiar-tema')?.addEventListener('click', () => {
     const siguiente = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';

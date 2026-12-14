@@ -19,7 +19,7 @@ const { href, nombre, tipo, cover, coverAlt } = Astro.props;
 
 <style>
   .ficha {
-    position: relative; display: block; aspect-ratio: 1; overflow: hidden;
+    position: relative; display: block; aspect-ratio: 1; overflow: hidden; container-type: inline-size;
     border-radius: var(--radius); background: #0c0f0c; color: #F1F2F0; text-decoration: none;
   }
   .ficha img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--t) var(--ease); }
@@ -27,11 +27,12 @@ const { href, nombre, tipo, cover, coverAlt } = Astro.props;
   .ficha::after { content: ''; position: absolute; inset: 0; background: rgba(10,11,14,.5); transition: opacity var(--t); }
   .ficha:hover::after, .ficha:focus-visible::after { opacity: .45; }
   .ficha__nombre {
-    position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding: 1.5rem;
+    position: absolute; inset: 0; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); place-items: unsafe center; padding: 1.5rem;
     text-align: center; transition: opacity var(--t);
   }
   .ficha__nombre span {
-    font: 700 clamp(1.75rem, 3vw, 2.5rem)/.95 var(--font-titulo); text-transform: uppercase;
+    /* el tope en cqi hace entrar la palabra más larga (CLUSTERIZACIÓN) en las cards angostas de la home */
+    font: 700 min(clamp(1.75rem, 3vw, 2.5rem), 11cqi)/.95 var(--font-titulo); text-transform: uppercase;
     display: inline-block; transform: scaleX(.79);
     text-shadow: 0 0 1px rgba(255,248,236,.45), 0 0 9px rgba(255,240,222,.16), 0 3px 26px rgba(0,0,0,.65);
   }

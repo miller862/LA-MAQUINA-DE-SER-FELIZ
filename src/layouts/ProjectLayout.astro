@@ -107,7 +107,7 @@ const datos = [
   .proyecto__etiquetas { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
 
   .proyecto__lateral { display: grid; gap: 1.25rem; }
-  @media (min-width: 992px) { .proyecto__lateral { position: sticky; top: 2rem; } }
+  @media (min-width: 992px) { .proyecto__lateral { position: sticky; top: calc(var(--alto-cabecera) + 2rem); } }
   .proyecto__captura { background: var(--paper-2); }
   .proyecto__captura img { height: auto; }
   .proyecto__acciones { display: flex; flex-wrap: wrap; gap: .75rem; }

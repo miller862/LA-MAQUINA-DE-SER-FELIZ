@@ -31,6 +31,8 @@
   --gutter:    clamp(16px, 2.5vw, 24px);
   --section:   clamp(72px, 9vw, 120px);
   --radius:    6px;
+  /* cabecera interna fija: 1rem + 44 px de los controles + 1rem */
+  --alto-cabecera: 76px;
   --t:         .5s;
   --ease:      cubic-bezier(.2,.7,.2,1);
 }

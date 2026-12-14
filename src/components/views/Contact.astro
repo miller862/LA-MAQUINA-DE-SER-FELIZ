@@ -1,6 +1,8 @@
 ---
 import { t, type Lang } from '../../i18n';
 import { links } from '../../data/perfil';
+import { tituloPartes } from '../../lib/titulo';
+import MailRevelable from '../MailRevelable.astro';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -12,15 +14,15 @@ const WEB3FORMS = 'https://api.web3forms.com/submit';
     <h1 class="eyebrow">{t(lang, 'nav.contacto')}</h1>
     <p class="contacto__hablemos" aria-hidden="true"><span>{t(lang, 'cta.hablemos')}</span></p>
     <ul class="contacto__directo" aria-label={t(lang, 'contacto.directo')}>
-      <li><a class="enlace" href={`mailto:${links.email}`}>{links.email}</a></li>
       <li><a class="enlace" href={links.linkedin} rel="me noopener" data-shuffle>LinkedIn</a></li>
       <li><a class="enlace" href={links.github} rel="me noopener" data-shuffle>GitHub</a></li>
+      <li><MailRevelable lang={lang} id="contacto-mail" /></li>
     </ul>
   </div>
 </section>
 
-<section class="contenedor split contacto__form-seccion">
-  <h2 class="eyebrow">{t(lang, 'contacto.form')}</h2>
+<section class="contenedor contacto__form-seccion">
+  <h2 class="titular contacto__invitacion"><span class="tinos-79">{tituloPartes(t(lang, 'contacto.invitacion')).map(p => p.rojo ? <span class="en-rojo">{p.texto}</span> : p.texto)}</span></h2>
   <form class="formulario" action={WEB3FORMS} method="POST"
         data-error={`${t(lang, 'contacto.error')} ${links.email}.`} data-gracias={t(lang, 'contacto.gracias')} data-enviando={t(lang, 'contacto.enviando')}>
     {/* la clave de Web3Forms es pública por diseño: solo sirve para mandar a mi casilla */}
@@ -55,10 +57,10 @@ const WEB3FORMS = 'https://api.web3forms.com/submit';
     font: 700 clamp(4rem, 14vw, 12rem)/.88 var(--font-titulo); text-transform: uppercase; letter-spacing: -.005em;
   }
   .contacto__directo { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem 2em; }
-  .contacto__directo .enlace { color: inherit; }
-  .contacto__directo li:first-child .enlace { text-transform: none; letter-spacing: 0; }
+  .contacto__directo :global(.enlace) { color: inherit; }
 
-  .contacto__form-seccion { padding-block: var(--section); }
+  .contacto__form-seccion { padding-block: var(--section); display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 4vw, 3rem); }
+  .contacto__invitacion { font-size: clamp(2.25rem, 4.5vw, 3.5rem); max-width: 18em; }
   .formulario { display: grid; gap: 1.5rem; max-width: 640px; }
   .campo { display: grid; gap: .5rem; }
   .campo .eyebrow { color: var(--ink-soft); }

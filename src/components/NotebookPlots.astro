@@ -25,17 +25,30 @@ const { notebook } = Astro.props;
 
 <script>
   import type * as PlotTipos from '@observablehq/plot';
-  import { kmeans, type Punto } from '../lib/kmeans';
 
+  type Punto = [number, number];
+  type Idiomas = Record<'es' | 'en', string[]>;
   type Algoritmo = { labels: number[]; accuracy: number; ari: number; ms: number };
   // Plot (con d3, ~280 KB) se baja recién cuando un gráfico está por entrar en pantalla
   let Plot: typeof PlotTipos;
-  type Datos = { points: Punto[]; topics: number[]; algorithms: Record<string, Algoritmo> };
+  type Datos = {
+    points: Punto[]; blocks: number[]; blockNames: Idiomas;
+    kmeans: Record<string, { labels: number[]; inertia: number; silhouette: number; centroids: Punto[] }>;
+    steps: { labels: number[][]; centroids: Punto[][] };
+    batches: { members: number[][]; groups: number[][]; centroids: Punto[][] };
+    ivf: { centroids: Punto[]; cell: number[]; probe: number[]; chosen: number[]; nearest: number[]; example: number };
+    dmeans: { asked: number[]; before: number[]; after: number[] };
+    algorithms: Record<string, Algoritmo>;
+    profiles: { variables: Idiomas; means: number[][] };
+    composition: { labels: Idiomas; counts: number[][] };
+  };
+  type Estado = Record<string, unknown>;
 
   const en = document.documentElement.lang === 'en';
+  const L = en ? 'en' : 'es';
   const T = en
-    ? { tema: 'Topic', grupo: 'Group', k: 'Number of groups (k)', inercia: 'inertia', iter: 'iterations', algoritmo: 'Algorithm', exactitud: 'Accuracy', ari: 'ARI', tiempo: 'Time (ms)', ver: 'Show', enVivo: 'K-means running in your browser on the same points' }
-    : { tema: 'Tema', grupo: 'Grupo', k: 'Cantidad de grupos (k)', inercia: 'inercia', iter: 'iteraciones', algoritmo: 'Algoritmo', exactitud: 'Exactitud', ari: 'ARI', tiempo: 'Tiempo (ms)', ver: 'Ver', enVivo: 'K-means corriendo en tu navegador sobre los mismos puntos' };
+    ? { grupo: 'Group', k: 'Number of groups (k)', inercia: 'inertia', silueta: 'silhouette', algoritmo: 'Algorithm', exactitud: 'Accuracy', ari: 'ARI', tiempo: 'Time (ms)', ver: 'Show', calculo: 'K-means on the 17 answers, computed in the notebook and projected in 2D', promedio: 'Standardised mean →', grupoPct: '% of the group', paso: 'Step', lote: 'Batch', persona: 'Person', celda: 'Cell', antes: 'Before (K-means)', despues: 'After (D-means)' }
+    : { grupo: 'Grupo', k: 'Cantidad de grupos (k)', inercia: 'inercia', silueta: 'silueta', algoritmo: 'Algoritmo', exactitud: 'Exactitud', ari: 'ARI', tiempo: 'Tiempo (ms)', ver: 'Ver', calculo: 'K-means sobre las 17 respuestas, calculado en el notebook y proyectado en 2D', promedio: 'Promedio estandarizado →', grupoPct: '% del grupo', paso: 'Paso', lote: 'Lote', persona: 'Persona', celda: 'Celda', antes: 'Antes (K-means)', despues: 'Después (D-means)' };
   const num = new Intl.NumberFormat(en ? 'en-US' : 'es-AR', { maximumFractionDigits: 1 });
   const dos = new Intl.NumberFormat(en ? 'en-US' : 'es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const pct = new Intl.NumberFormat(en ? 'en-US' : 'es-AR', { style: 'percent', maximumFractionDigits: 1 });
@@ -45,63 +58,153 @@ const { notebook } = Astro.props;
   const OSCURO = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b', '#0aac23', '#9887ef', '#eb6263'];
   const paleta = () => (document.documentElement.dataset.theme === 'dark' ? OSCURO : CLARO);
   const estilo = { background: 'transparent', color: 'var(--ink-soft)', fontFamily: 'var(--font-ui)', fontSize: '12px' };
+  const grupos = (n: number) => Array.from({ length: n }, (_, i) => `${T.grupo} ${i + 1}`);
+  const colorGrupos = (dominio: string[]) => ({ domain: dominio, range: paleta().slice(0, dominio.length), legend: true });
+  const pie = (texto: string) => Object.assign(document.createElement('figcaption'), { textContent: texto });
 
-  function dispersion(ancho: number, puntos: Punto[], grupo: number[], nombre: string, extra: PlotTipos.Markish[] = []) {
-    const n = Math.max(...grupo) + 1;
-    const dominio = Array.from({ length: n }, (_, i) => `${nombre} ${i + 1}`);
+  function lienzo(ancho: number, marcas: PlotTipos.Markish[], color?: PlotTipos.ScaleOptions) {
+    return Plot.plot({ width: ancho, height: Math.min(ancho, 560), style: estilo, x: { label: null, ticks: 5 }, y: { label: null, ticks: 5 }, color, marks: marcas });
+  }
+  function dispersion(ancho: number, puntos: Punto[], grupo: number[], dominio: string[], extra: PlotTipos.Markish[] = []) {
     const filas = puntos.map(([x, y], i) => ({ x, y, g: dominio[grupo[i]] }));
-    return Plot.plot({
-      width: ancho, height: Math.min(ancho, 560), style: estilo,
-      x: { label: null, ticks: 5 }, y: { label: null, ticks: 5 },
-      color: { domain: dominio, range: paleta().slice(0, n), legend: true },
-      marks: [Plot.dot(filas, { x: 'x', y: 'y', fill: 'g', r: 2.6, stroke: 'var(--paper)', strokeWidth: .5, tip: true }), ...extra],
-    });
+    return lienzo(ancho, [Plot.dot(filas, { x: 'x', y: 'y', fill: 'g', r: 3.6, stroke: 'var(--paper)', strokeWidth: .6, tip: true }), ...extra], colorGrupos(dominio));
+  }
+  const grises = (puntos: Punto[]) => Plot.dot(puntos, { x: '0', y: '1', r: 3, fill: 'var(--ink-muted)', fillOpacity: .28 });
+  // centroides del color de su grupo, con un borde del fondo para que se distingan sobre los puntos
+  function cruces(c: Punto[], dominio: string[]) {
+    const filas = c.map(([x, y], g) => ({ x, y, g: dominio[g] }));
+    return [Plot.dot(filas, { x: 'x', y: 'y', symbol: 'times', r: 8, stroke: 'var(--paper)', strokeWidth: 6 }),
+      Plot.dot(filas, { x: 'x', y: 'y', symbol: 'times', r: 8, stroke: 'g', strokeWidth: 3 })];
+  }
+  // recorrido de cada centroide hasta el paso `hasta`
+  function rastro(historia: Punto[][], hasta: number, dominio: string[]) {
+    const filas = historia.slice(0, hasta + 1).flatMap(c => c.map(([x, y], g) => ({ x, y, g: dominio[g] })));
+    return Plot.line(filas, { x: 'x', y: 'y', z: 'g', stroke: 'g', strokeWidth: 1.5, strokeOpacity: .8 });
   }
 
-  const renderers: Record<string, (el: HTMLElement, datos: Datos, ancho: number, estado: Record<string, unknown>) => void> = {
-    datos(el, d, ancho) {
-      el.replaceChildren(dispersion(ancho, d.points, d.topics, T.tema));
-    },
-    'kmeans-k'(el, d, ancho, estado) {
-      // los controles se crean una vez: recrear el slider en cada `input` corta el arrastre
-      let figura = el.querySelector('figure');
-      if (!figura) {
-        const controles = document.createElement('div');
-        controles.className = 'nb-controles';
-        controles.innerHTML = `<label>${T.k} <input type="range" min="2" max="8" step="1" value="6"></label><output>6</output>`;
-        figura = document.createElement('figure');
-        el.replaceChildren(controles, figura);
-        controles.querySelector('input')!.addEventListener('input', e => {
-          estado.k = Number((e.target as HTMLInputElement).value);
-          controles.querySelector('output')!.textContent = String(estado.k);
-          renderers['kmeans-k'](el, d, ancho, estado);
-        });
-      }
-      const r = kmeans(d.points, (estado.k as number) ?? 6);
-      const centroides = Plot.dot(r.centroides, { x: '0', y: '1', symbol: 'times', r: 7, stroke: 'var(--ink)', strokeWidth: 2.5 });
-      figura.replaceChildren(
-        dispersion(ancho, d.points, r.etiquetas, T.grupo, [centroides]),
-        Object.assign(document.createElement('figcaption'), { textContent: `${T.enVivo}: ${T.inercia} ${num.format(r.inercia)} · ${r.iteraciones} ${T.iter}` }),
-      );
-    },
-    comparacion(el, d, ancho, estado) {
-      const nombres = Object.keys(d.algorithms);
-      const actual = (estado.algoritmo as string) ?? nombres[0];
-      const a = d.algorithms[actual];
+  // los controles se crean una vez (recrearlos en cada `input` corta el arrastre); `dibujar` se renueva
+  // en cada llamada para que el control use siempre el ancho y el tema actuales
+  function conDeslizador(el: HTMLElement, estado: Estado, etiqueta: string, min: number, max: number, inicial: number, dibujar: (figura: HTMLElement, v: number) => void) {
+    estado.dibujar = dibujar;
+    let figura = el.querySelector('figure');
+    if (!figura) {
+      const controles = document.createElement('div');
+      controles.className = 'nb-controles';
+      controles.innerHTML = `<label>${etiqueta} <input type="range" min="${min}" max="${max}" step="1" value="${inicial}"></label><output>${inicial}</output>`;
+      const f = figura = document.createElement('figure');
+      el.replaceChildren(controles, f);
+      controles.querySelector('input')!.addEventListener('input', e => {
+        estado.v = Number((e.target as HTMLInputElement).value);
+        controles.querySelector('output')!.textContent = String(estado.v);
+        (estado.dibujar as typeof dibujar)(f, estado.v as number);
+      });
+    }
+    dibujar(figura, (estado.v as number) ?? inicial);
+  }
+  function conOpciones(el: HTMLElement, estado: Estado, nombre: string, opciones: string[], dibujar: (figura: HTMLElement, opcion: string) => void) {
+    estado.dibujar = dibujar;
+    let figura = el.querySelector('figure');
+    if (!figura) {
       const controles = document.createElement('fieldset');
       controles.className = 'nb-controles';
-      controles.innerHTML = `<legend class="eyebrow">${T.ver}</legend>` + nombres.map(n =>
-        `<label><input type="radio" name="nb-algoritmo" value="${n}" ${n === actual ? 'checked' : ''}> ${n}</label>`).join('');
-      const figura = document.createElement('figure');
-      figura.append(
-        dispersion(ancho, d.points, a.labels, T.tema),
-        Object.assign(document.createElement('figcaption'), { textContent: `${actual}: ${T.exactitud.toLowerCase()} ${pct.format(a.accuracy)} · ARI ${dos.format(a.ari)}` }),
-      );
-      el.replaceChildren(controles, figura);
+      controles.innerHTML = `<legend class="eyebrow">${T.ver}</legend>` + opciones.map((o, i) =>
+        `<label><input type="radio" name="nb-${nombre}" value="${o}" ${i === 0 ? 'checked' : ''}> ${o}</label>`).join('');
+      const f = figura = document.createElement('figure');
+      el.replaceChildren(controles, f);
       controles.addEventListener('change', e => {
-        estado.algoritmo = (e.target as HTMLInputElement).value;
-        renderers.comparacion(el, d, ancho, estado);
-        el.querySelector<HTMLInputElement>(`input[value="${estado.algoritmo}"]`)?.focus();
+        estado.v = (e.target as HTMLInputElement).value;
+        (estado.dibujar as typeof dibujar)(f, estado.v as string);
+      });
+    }
+    dibujar(figura, (estado.v as string) ?? opciones[0]);
+  }
+
+  function textoPaso(s: number, n: number) {
+    const i = Math.ceil(s / 2);
+    if (s === 0) return en ? 'Start: k-means++ picks three people as the initial centroids.' : 'Arranque: k-means++ elige a tres personas como centroides iniciales.';
+    if (s === 2 * n - 1) return en ? `Iteration ${i}: nobody changes group, so the fit is done.` : `Iteración ${i}: nadie cambia de grupo, así que el ajuste terminó.`;
+    if (s % 2) return en ? `Iteration ${i}: each person goes to the nearest centroid.` : `Iteración ${i}: cada persona va al centroide más cercano.`;
+    return en ? `Iteration ${i}: each centroid moves to the mean of its group.` : `Iteración ${i}: cada centroide se mueve al promedio de su grupo.`;
+  }
+
+  const renderers: Record<string, (el: HTMLElement, datos: Datos, ancho: number, estado: Estado) => void> = {
+    datos(el, d, ancho) {
+      el.replaceChildren(dispersion(ancho, d.points, d.blocks, d.blockNames[L]));
+    },
+    'kmeans-pasos'(el, d, ancho, estado) {
+      const { labels, centroids } = d.steps;
+      const dominio = grupos(centroids[0].length);
+      // paso 0: arranque; impares: asignar; pares: mover. El último es una asignación sin cambios
+      conDeslizador(el, estado, T.paso, 0, 2 * labels.length - 1, 0, (figura, s) => {
+        const c = Math.floor(s / 2);
+        const asignacion = s ? labels[Math.ceil(s / 2) - 1] : null;
+        const puntos = asignacion ? dispersion(ancho, d.points, asignacion, dominio, [rastro(centroids, c, dominio), cruces(centroids[c], dominio)])
+          : lienzo(ancho, [grises(d.points), cruces(centroids[0], dominio)], colorGrupos(dominio));
+        figura.replaceChildren(puntos, pie(textoPaso(s, labels.length)));
+      });
+    },
+    'kmeans-k'(el, d, ancho, estado) {
+      conDeslizador(el, estado, T.k, 2, 8, 3, (figura, k) => {
+        const r = d.kmeans[k];
+        figura.replaceChildren(dispersion(ancho, d.points, r.labels, grupos(k), [cruces(r.centroids, grupos(k))]),
+          pie(`${T.calculo}: ${T.inercia} ${num.format(r.inertia)} · ${T.silueta} ${dos.format(r.silhouette)}`));
+      });
+    },
+    'emeans-lotes'(el, d, ancho, estado) {
+      const { members, groups, centroids } = d.batches;
+      const dominio = grupos(centroids[0].length);
+      conDeslizador(el, estado, T.lote, 1, members.length, 1, (figura, i) => {
+        const lote = members[i - 1].map((p, j) => ({ x: d.points[p][0], y: d.points[p][1], g: dominio[groups[i - 1][j]] }));
+        const flechas = centroids[i].map(([x2, y2], g) => ({ x1: centroids[i - 1][g][0], y1: centroids[i - 1][g][1], x2, y2 }));
+        figura.replaceChildren(lienzo(ancho, [
+          grises(d.points),
+          Plot.dot(lote, { x: 'x', y: 'y', fill: 'g', r: 4.2, stroke: 'var(--paper)', strokeWidth: .6 }),
+          rastro(centroids, i - 1, dominio),
+          Plot.arrow(flechas, { x1: 'x1', y1: 'y1', x2: 'x2', y2: 'y2', stroke: 'var(--ink)', strokeWidth: 1.5, headLength: 6 }),
+          cruces(centroids[i], dominio),
+        ], colorGrupos(dominio)), pie(en
+          ? `Batch ${i} of ${members.length}: ${lote.length} people at random; each centroid moves 20% of the way towards the mean of its own.`
+          : `Lote ${i} de ${members.length}: ${lote.length} personas al azar; cada centroide se corre un 20\u00a0% hacia el promedio de las suyas.`));
+      });
+    },
+    'omeans-celdas'(el, d, ancho, estado) {
+      const { centroids, cell, probe, chosen, nearest, example } = d.ivf;
+      const celdas = Array.from({ length: Math.max(...cell) + 1 }, (_, c) => `${T.celda} ${c + 1}`);
+      conDeslizador(el, estado, T.persona, 1, d.points.length, example + 1, (figura, v) => {
+        const i = v - 1;
+        const [px, py] = d.points[i];
+        const comparados = centroids.flatMap(([x, y], c) => (cell[c] === probe[i] ? [{ x1: px, y1: py, x2: x, y2: y, celda: celdas[cell[c]] }] : []));
+        const falla = chosen[i] !== nearest[i];
+        const [nx, ny] = centroids[nearest[i]];
+        figura.replaceChildren(lienzo(ancho, [
+          grises(d.points),
+          Plot.link(comparados, { x1: 'x1', y1: 'y1', x2: 'x2', y2: 'y2', stroke: 'celda', strokeWidth: 1.5 }),
+          Plot.link(falla ? [{ x1: px, y1: py, x2: nx, y2: ny }] : [], { x1: 'x1', y1: 'y1', x2: 'x2', y2: 'y2', stroke: 'var(--ink-soft)', strokeDasharray: '4 3' }),
+          Plot.dot(centroids.map(([x, y], c) => ({ x, y, celda: celdas[cell[c]] })), { x: 'x', y: 'y', symbol: 'times', r: 7, stroke: 'celda', strokeWidth: 2.5 }),
+          Plot.dot([d.points[i]], { x: '0', y: '1', r: 7, stroke: 'var(--ink)', strokeWidth: 2 }),
+        ], { domain: celdas, range: [3, 4, 6].map(j => paleta()[j]), legend: true }), pie(en
+          ? `Person ${v}: compared with ${comparados.length} of ${centroids.length} centroids, those in the nearest cell. ${falla ? 'Their nearest centroid (dashed) was in another cell.' : 'Their nearest centroid is among them.'}`
+          : `Persona ${v}: se compara con ${comparados.length} de ${centroids.length} centroides, los de la celda más cercana. ${falla ? 'Su centroide más cercano (línea punteada) estaba en otra celda.' : 'Su centroide más cercano está entre ellos.'}`));
+      });
+    },
+    'dmeans-dudosos'(el, d, ancho, estado) {
+      const { asked, before, after } = d.dmeans;
+      const movido = (i: number) => before[i] !== after[i];
+      const anillos = (filtro: (i: number) => boolean) => asked.filter(filtro).map(i => d.points[i]);
+      conOpciones(el, estado, 'dmeans', [T.antes, T.despues], (figura, opcion) => {
+        figura.replaceChildren(dispersion(ancho, d.points, opcion === T.antes ? before : after, grupos(3), [
+          Plot.dot(anillos(i => !movido(i)), { x: '0', y: '1', r: 7.5, stroke: 'var(--ink-soft)', strokeWidth: 1 }),
+          Plot.dot(anillos(movido), { x: '0', y: '1', r: 7.5, stroke: 'var(--accent)', strokeWidth: 2.2 }),
+        ]), pie(en
+          ? `${asked.length} people queried (grey ring); ${anillos(movido).length} change group (red ring).`
+          : `${asked.length} personas consultadas (anillo gris); ${anillos(movido).length} cambian de grupo (anillo rojo).`));
+      });
+    },
+    comparacion(el, d, ancho, estado) {
+      conOpciones(el, estado, 'algoritmo', Object.keys(d.algorithms), (figura, actual) => {
+        const a = d.algorithms[actual];
+        figura.replaceChildren(dispersion(ancho, d.points, a.labels, d.blockNames[L]),
+          pie(`${actual}: ${T.exactitud.toLowerCase()} ${pct.format(a.accuracy)} · ARI ${dos.format(a.ari)}`));
       });
     },
     metricas(el, d, ancho) {
@@ -111,8 +214,8 @@ const { notebook } = Astro.props;
       ]);
       const grafico = Plot.plot({
         width: ancho, height: 280, style: estilo, marginBottom: 36,
-        fx: { label: null, padding: .15 }, x: { axis: null, padding: .08, domain: [T.exactitud, T.ari] },
-        y: { domain: [0, 1], grid: true, label: null, tickFormat: '.1f' },
+        fx: { label: null, padding: .15, domain: Object.keys(d.algorithms) }, x: { axis: null, padding: .08, domain: [T.exactitud, T.ari] },
+        y: { domain: [0, 1], grid: true, label: null, tickFormat: (v: number) => num.format(v) },
         color: { domain: [T.exactitud, T.ari], range: paleta().slice(0, 2), legend: true },
         marks: [Plot.barY(filas, { fx: 'algoritmo', x: 'metrica', y: 'valor', fill: 'metrica', tip: true }), Plot.ruleY([0], { stroke: 'var(--ink-muted)' })],
       });
@@ -121,6 +224,36 @@ const { notebook } = Astro.props;
       tabla.innerHTML = `<thead><tr><th scope="col">${T.algoritmo}</th><th scope="col">${T.exactitud}</th><th scope="col">ARI</th><th scope="col">${T.tiempo}</th></tr></thead><tbody>` +
         Object.entries(d.algorithms).map(([n, a]) => `<tr><th scope="row">${n}</th><td>${pct.format(a.accuracy)}</td><td>${dos.format(a.ari)}</td><td>${a.ms}</td></tr>`).join('') + '</tbody>';
       el.replaceChildren(grafico, tabla);
+    },
+    perfiles(el, d, ancho) {
+      const variables = d.profiles.variables[L];
+      const dominio = grupos(d.profiles.means.length);
+      const filas = d.profiles.means.flatMap((m, g) => m.map((valor, j) => ({ variable: variables[j], valor, grupo: dominio[g] })));
+      const margen = Math.min(190, Math.round(ancho * .42));
+      // dominio simétrico: el 0 (promedio de la muestra) queda en el centro
+      const tope = Math.ceil(Math.max(...filas.map(f => Math.abs(f.valor))) * 2) / 2;
+      el.replaceChildren(Plot.plot({
+        width: ancho, height: 60 + variables.length * 34, style: estilo, marginLeft: margen, marginBottom: 44,
+        x: { domain: [-tope, tope], label: T.promedio, labelOffset: 40, grid: true, tickFormat: (v: number) => num.format(v) }, y: { domain: variables, axis: null },
+        color: { domain: dominio, range: paleta().slice(0, dominio.length), legend: true },
+        marks: [
+          // etiquetas en renglones para que no se salgan del contenedor en pantallas chicas
+          Plot.axisY({ label: null, tickSize: 0, lineWidth: (margen - 10) / 12 }),
+          Plot.ruleX([0], { stroke: 'var(--ink-muted)' }),
+          Plot.dot(filas, { x: 'valor', y: 'variable', fill: 'grupo', r: 4.5, stroke: 'var(--paper)', tip: true }),
+        ],
+      }));
+    },
+    composicion(el, d, ancho) {
+      const etiquetas = d.composition.labels[L];
+      const dominio = grupos(d.composition.counts.length);
+      const filas = d.composition.counts.flatMap((c, g) => c.map((n, j) => ({ grupo: dominio[g], etiqueta: etiquetas[j], n })));
+      el.replaceChildren(Plot.plot({
+        width: ancho, height: 60 + dominio.length * 46, style: estilo, marginLeft: 70,
+        x: { label: T.grupoPct, percent: true }, y: { label: null, domain: dominio },
+        color: { domain: etiquetas, range: paleta().slice(0, etiquetas.length), legend: true },
+        marks: [Plot.barX(filas, Plot.stackX({ offset: 'normalize', x: 'n', y: 'grupo', fill: 'etiqueta', tip: true }))],
+      }));
     },
   };
 
@@ -138,9 +271,7 @@ const { notebook } = Astro.props;
     let ultimoAncho = innerWidth;
     addEventListener('resize', () => { if (Math.abs(innerWidth - ultimoAncho) > 40) { ultimoAncho = innerWidth; todos(); } });
   }
-  const primero = document.querySelector('.nb-plot[data-plot]');
-  if (primero) {
-    const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { io.disconnect(); iniciar(); } }, { rootMargin: '600px 0px' });
-    io.observe(primero);
-  }
+  // se observan todos: con un salto directo a un gráfico de más abajo, el primero nunca entra en pantalla
+  const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { io.disconnect(); iniciar(); } }, { rootMargin: '600px 0px' });
+  document.querySelectorAll('.nb-plot[data-plot]').forEach(el => io.observe(el));
 </script>

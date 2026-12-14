@@ -1,0 +1,38 @@
+---
+import { t, type Lang } from '../i18n';
+import { links } from '../data/perfil';
+
+interface Props { lang: Lang; id: string; }
+const { lang, id } = Astro.props;
+---
+
+<span class="mail">
+  <button class="enlace mail__boton" type="button" aria-expanded="false" aria-controls={id} data-shuffle>{t(lang, 'contacto.mail')}</button>
+  <span id={id} class="mail__texto">{links.email}</span>
+</span>
+
+<style>
+  .mail { display: inline-flex; align-items: center; gap: .75em; }
+  .mail__boton { background: none; border: 0; color: inherit; cursor: pointer; }
+  :global(html:not(.js)) .mail__boton { display: none; }
+  /* un clic selecciona la dirección entera para copiarla */
+  .mail__texto {
+    display: inline-block; overflow: hidden; white-space: nowrap; user-select: all;
+    font: 500 1rem/1.2 var(--font-mono); padding-block: .35rem;
+  }
+  .mail__texto::before { content: '→ ' / ''; }
+  :global(.js) .mail__texto {
+    max-width: 0; opacity: 0; visibility: hidden;
+    transition: max-width var(--t) var(--ease), opacity var(--t), visibility 0s var(--t);
+  }
+  :global(.js) .mail__boton[aria-expanded="true"] + .mail__texto {
+    max-width: 22em; opacity: 1; visibility: visible;
+    transition: max-width var(--t) var(--ease), opacity var(--t);
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.mail__boton').forEach(b => {
+    b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')));
+  });
+</script>

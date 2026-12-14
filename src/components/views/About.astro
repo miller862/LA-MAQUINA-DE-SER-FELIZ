@@ -1,6 +1,8 @@
 ---
 import { t, type Lang, type UIKey } from '../../i18n';
-import { hero, sobreMi, experiencia, docencia, formacion, idiomas, tecnologias, links } from '../../data/perfil';
+import { hero, sobreMi, experiencia, docencia, formacion, idiomas, links } from '../../data/perfil';
+import Herramientas from '../Herramientas.astro';
+import MailRevelable from '../MailRevelable.astro';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -19,7 +21,7 @@ const etapas: { key: UIKey; items: typeof experiencia }[] = [
       <ul class="sobre__links reveal" style="--d:.35s">
         <li><a class="enlace" href={links.linkedin} rel="me noopener" data-shuffle>LinkedIn</a></li>
         <li><a class="enlace" href={links.github} rel="me noopener" data-shuffle>GitHub</a></li>
-        <li><a class="enlace" href={`mailto:${links.email}`}>{links.email}</a></li>
+        <li><MailRevelable lang={lang} id="sobre-mail" /></li>
       </ul>
     </div>
     <figure class="figura sobre__foto reveal" style="--d:.2s">
@@ -63,7 +65,7 @@ const etapas: { key: UIKey; items: typeof experiencia }[] = [
   <section class="contenedor split seccion">
     <h2 class="eyebrow reveal">{t(lang, 'home.herramientas')}</h2>
     <div class="sobre__cierre">
-      <ul class="sobre__tecnologias reveal">{tecnologias.map(x => <li class="etiqueta">{x}</li>)}</ul>
+      <div class="reveal"><Herramientas lang={lang} variante="mapa" /></div>
       <div>
         <h3 class="titulo-ficha">{t(lang, 'about.idiomas')}</h3>
         <ul class="linea__puntos">{idiomas[lang].map(x => <li class="texto">{x}</li>)}</ul>
@@ -78,8 +80,6 @@ const etapas: { key: UIKey; items: typeof experiencia }[] = [
   @media (min-width: 992px) { .sobre__intro { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
   .sobre__texto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; }
   .sobre__links { list-style: none; display: flex; flex-wrap: wrap; gap: .5rem 2em; margin-top: .5rem; }
-  .sobre__links .enlace { text-transform: none; letter-spacing: 0; }
-  .sobre__links li:not(:last-child) .enlace { text-transform: uppercase; letter-spacing: .04em; }
   .sobre__foto { aspect-ratio: 1; }
 
   .linea { list-style: none; display: grid; gap: 2rem; }
@@ -91,5 +91,4 @@ const etapas: { key: UIKey; items: typeof experiencia }[] = [
   .linea__puntos li::before { content: ''; position: absolute; left: 0; top: .75em; width: 6px; height: 1px; background: var(--accent); }
 
   .sobre__cierre { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
-  .sobre__tecnologias { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem; }
 </style>

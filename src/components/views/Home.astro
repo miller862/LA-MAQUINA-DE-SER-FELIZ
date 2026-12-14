@@ -3,7 +3,8 @@ import { getCollection } from 'astro:content';
 import ProjectCard from '../ProjectCard.astro';
 import { isPublished } from '../../content/visibility';
 import { t, localizedPath, formatDate, type Lang } from '../../i18n';
-import { links, hero, tecnologias, manifiesto, analisis, marquee, parallax, proyectosTitular } from '../../data/perfil';
+import Herramientas from '../Herramientas.astro';
+import { hero, manifiesto, habilidades, marquee, parallax } from '../../data/perfil';
 
 interface Props { lang: Lang; }
 const { lang } = Astro.props;
@@ -40,9 +41,7 @@ const items = marquee[lang];
   </div>
   <div class="contenedor">
     <h2 class="visually-hidden">{t(lang, 'home.herramientas')}</h2>
-    <ul class="tira reveal" data-dir="right" style="--d:.2s">
-      {tecnologias.map(x => <li>{x}</li>)}
-    </ul>
+    <div class="reveal" data-dir="right" style="--d:.2s"><Herramientas lang={lang} variante="franja" /></div>
   </div>
 </section>
 
@@ -50,22 +49,19 @@ const items = marquee[lang];
   <h2 class="eyebrow reveal">{t(lang, 'nav.sobre')}</h2>
   <div class="manifiesto">
     <p class="titular titular--seccion reveal" style="--d:.1s"><span class="tinos-79">{mA}<span class="en-rojo">{mRojo}</span>{mB}</span></p>
-    <div class="manifiesto__parrafos">
-      {manifiesto.parrafos[lang].map((p, i) => <p class="texto reveal" style={`--d:${.2 + i * .1}s`}>{p}</p>)}
-    </div>
-    <a class="enlace reveal" href={ruta('/sobre-mi/')}><span data-shuffle>{t(lang, 'nav.sobre')}</span> →</a>
+    <a class="enlace reveal" href={ruta('/sobre-mi/')}><span data-shuffle>{t(lang, 'home.masSobreMi')}</span> →</a>
   </div>
 </section>
 
 <section class="seccion contenedor analisis">
   <div class="analisis__imagen" data-parallax>
     <img src={parallax.src} alt={parallax.alt[lang]} loading="lazy" decoding="async" width="800" height="1000" />
-    <span class="analisis__rotulo" aria-hidden="true">{t(lang, 'home.analisis')}</span>
+    <span class="analisis__rotulo" aria-hidden="true">{t(lang, 'home.habilidades')}</span>
   </div>
   <div>
-    <h2 class="eyebrow analisis__eyebrow">{t(lang, 'home.analisis')}</h2>
+    <h2 class="eyebrow analisis__eyebrow">{t(lang, 'home.habilidades')}</h2>
     <ul class="analisis__grilla">
-      {analisis.map((a, i) => (
+      {habilidades.map((a, i) => (
         <li class="reveal" data-dir="right" style={`--d:${(i % 2) * .1 + Math.floor(i / 2) * .1}s`}>
           <h3 class="titulo-ficha">{a.titulo[lang]}</h3>
           <p class="texto">{a.texto[lang]}</p>
@@ -78,7 +74,6 @@ const items = marquee[lang];
 <section class="seccion contenedor split">
   <h2 class="eyebrow reveal">{t(lang, 'nav.proyectos')}</h2>
   <div class="proyectos">
-    <p class="titular titular--seccion reveal" style="--d:.1s"><span class="tinos-79">{proyectosTitular[lang]}</span></p>
     <ul class="proyectos__grilla">
       {proyectos.map((p, i) => (
         <li class="reveal" data-dir="right" style={`--d:${i * .1}s`}>
@@ -127,7 +122,7 @@ const items = marquee[lang];
 <section class="bloque-rojo banda">
   <div class="contenedor">
     <h2 class="eyebrow">{t(lang, 'nav.contacto')}</h2>
-    <a class="banda__cta" href={`mailto:${links.email}`}><span>{t(lang, 'cta.hablemos')}</span></a>
+    <a class="banda__cta" href={ruta('/contacto/')}><span>{t(lang, 'cta.hablemos')}</span></a>
   </div>
 </section>
 
@@ -138,19 +133,8 @@ const items = marquee[lang];
   .hero__retrato { aspect-ratio: 1; }
   @media (min-width: 992px) { .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
-  .tira {
-    list-style: none; display: flex; flex-wrap: wrap; gap: .75rem 2rem; margin-top: 60px;
-    padding-top: 1.5rem; border-top: 1px solid var(--line);
-  }
-  .tira li {
-    font: 700 1rem/1.2 var(--font-ui); font-stretch: 75%; text-transform: uppercase; letter-spacing: .08em;
-    color: var(--ink-muted); transition: color var(--t);
-  }
-  .tira li:hover { color: var(--ink); }
 
   .manifiesto { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; justify-items: start; }
-  .manifiesto__parrafos { display: grid; gap: 1.25rem 24px; }
-  @media (min-width: 768px) { .manifiesto__parrafos { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 
   .analisis { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
   .analisis__imagen { display: none; }
